@@ -1,0 +1,12 @@
+import type { Widget, WidgetConfig } from '@/types';
+import { makeWidgetName } from '@/charts/chartRegistry';
+
+/** The auto-generated name for a widget config (no user override). */
+export function defaultName(config: WidgetConfig): string {
+  return makeWidgetName(config);
+}
+
+/** The title shown for a widget: the user override if set, else the auto name. */
+export function widgetTitle(widget: Widget): string {
+  return widget.name ?? defaultName(widget.config);
+}

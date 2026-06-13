@@ -10,7 +10,7 @@ import DeleteDashboardModal from '@/components/modals/DeleteDashboardModal';
 import type { ChartType, WidgetConfig } from '@/types';
 
 export default function DashboardPage() {
-  const { state, addWidget, updateWidget, removeWidget, updateLayouts, clearDashboard } = useDashboard();
+  const { state, addWidget, updateWidget, renameWidget, removeWidget, updateLayouts, clearDashboard } = useDashboard();
 
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [activeTab, setActiveTab] = useState<'dashboard' | 'table'>('dashboard');
@@ -74,6 +74,7 @@ export default function DashboardPage() {
               onLayoutChange={updateLayouts}
               onRemoveWidget={removeWidget}
               onEditWidget={openEdit}
+              onRenameWidget={renameWidget}
             />
           </>
         )}

@@ -50,7 +50,8 @@ const KNOWN_TYPES = new Set<string>(CHART_TYPES);
 function isValidWidget(value: unknown): value is Widget {
   if (typeof value !== 'object' || value === null) return false;
   const w = value as Record<string, unknown>;
-  if (typeof w.id !== 'string' || typeof w.name !== 'string') return false;
+  if (typeof w.id !== 'string') return false;
+  if (w.name !== undefined && typeof w.name !== 'string') return false;
   const config = w.config as Record<string, unknown> | undefined;
   if (!config || typeof config.type !== 'string' || !KNOWN_TYPES.has(config.type)) {
     return false;

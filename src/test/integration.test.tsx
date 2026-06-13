@@ -290,3 +290,36 @@ describe('Integration: Edit widget', () => {
     });
   });
 });
+
+describe('Integration: Rename chart', () => {
+  it('keeps a custom title after editing the chart config', async () => {
+    const { container } = renderDashboard();
+    uploadFile(container);
+
+    // Create a pie chart for gender
+    await waitFor(() => expect(screen.getByText('Pie Chart')).toBeInTheDocument());
+    fireEvent.click(screen.getByText('Pie Chart'));
+    await waitFor(() => expect(screen.getByText('gender')).toBeInTheDocument());
+    fireEvent.click(screen.getByText('gender').closest('label')!.querySelector('input')!);
+    fireEvent.click(screen.getByText('Draw'));
+    await waitFor(() => expect(screen.getByText('Pie Chart for gender')).toBeInTheDocument());
+
+    // Rename it
+    fireEvent.click(screen.getByText('Pie Chart for gender'));
+    const input = screen.getByLabelText('Rename widget');
+    fireEvent.change(input, { target: { value: 'My Pie' } });
+    fireEvent.blur(input);
+    await waitFor(() => expect(screen.getByText('My Pie')).toBeInTheDocument());
+
+    // Edit its column to city — custom title must survive
+    fireEvent.click(screen.getByTitle('Edit chart'));
+    await waitFor(() => expect(screen.getByText('Pie Chart settings')).toBeInTheDocument());
+    fireEvent.click(screen.getByText('city').closest('label')!.querySelector('input')!);
+    fireEvent.click(screen.getByText('Draw'));
+
+    await waitFor(() => {
+      expect(screen.getByText('My Pie')).toBeInTheDocument();
+      expect(screen.queryByText('Pie Chart for city')).not.toBeInTheDocument();
+    });
+  });
+});

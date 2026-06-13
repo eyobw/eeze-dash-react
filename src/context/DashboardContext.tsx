@@ -13,7 +13,6 @@ import type {
   WidgetConfig,
 } from '@/types';
 import { analyzeColumns } from '@/utils/dataAnalysis';
-import { makeWidgetName } from '@/charts/chartRegistry';
 import { useDashboardPersistence, useAutoSave } from '@/hooks/useDashboardPersistence';
 import { useGridLayout } from '@/hooks/useGridLayout';
 
@@ -39,8 +38,22 @@ function reducer(state: DashboardState, action: DashboardAction): DashboardState
       return {
         ...state,
         widgets: state.widgets.map((w) =>
-          w.id === action.payload.id ? action.payload : w
+          w.id === action.payload.id ? { ...w, config: action.payload.config } : w
         ),
+      };
+    case 'RENAME_WIDGET':
+      return {
+        ...state,
+        widgets: state.widgets.map((w) => {
+          if (w.id !== action.payload.id) return w;
+          const name = action.payload.name.trim();
+          if (name === '') {
+            // eslint-disable-next-line @typescript-eslint/no-unused-vars -- omit the name field to clear the override
+            const { name: _drop, ...rest } = w;
+            return rest;
+          }
+          return { ...w, name };
+        }),
       };
     case 'REMOVE_WIDGET':
       return {
@@ -72,6 +85,7 @@ interface DashboardContextValue {
   loadData: (data: Record<string, unknown>[]) => void;
   addWidget: (config: WidgetConfig) => void;
   updateWidget: (id: string, config: WidgetConfig) => void;
+  renameWidget: (id: string, name: string) => void;
   removeWidget: (id: string) => void;
   updateLayouts: (layouts: LayoutItem[]) => void;
   clearDashboard: () => void;
@@ -109,19 +123,19 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
   const addWidget = useCallback(
     (config: WidgetConfig) => {
       const id = crypto.randomUUID();
-      const name = makeWidgetName(config);
       const layoutItem = createLayoutItem(id, state.layouts);
-      dispatch({ type: 'ADD_WIDGET', payload: { id, name, config } });
+      dispatch({ type: 'ADD_WIDGET', payload: { id, config } });
       dispatch({ type: 'UPDATE_LAYOUTS', payload: [...state.layouts, layoutItem] });
     },
     [createLayoutItem, state.layouts]
   );
 
   const updateWidget = useCallback((id: string, config: WidgetConfig) => {
-    dispatch({
-      type: 'UPDATE_WIDGET',
-      payload: { id, name: makeWidgetName(config), config },
-    });
+    dispatch({ type: 'UPDATE_WIDGET', payload: { id, config } });
+  }, []);
+
+  const renameWidget = useCallback((id: string, name: string) => {
+    dispatch({ type: 'RENAME_WIDGET', payload: { id, name } });
   }, []);
 
   const removeWidget = useCallback((id: string) => {
@@ -145,6 +159,7 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
         loadData,
         addWidget,
         updateWidget,
+        renameWidget,
         removeWidget,
         updateLayouts,
         clearDashboard,
