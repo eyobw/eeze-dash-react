@@ -6,6 +6,8 @@ import {
   nestMultiBarGraphData,
   lineChartDataGenerator,
   getQuartiles,
+  applyFilter,
+  boxPlotData,
 } from './dataAnalysis';
 
 const sampleData = [
@@ -132,5 +134,41 @@ describe('getQuartiles', () => {
     const result = getQuartiles(sorted, 'outlier-test');
     expect(result.values.outliers.length).toBeGreaterThan(0);
     expect(result.values.outliers).toContain(100);
+  });
+});
+
+describe('applyFilter', () => {
+  it('returns all rows when the filter is empty', () => {
+    expect(applyFilter(sampleData, {})).toHaveLength(sampleData.length);
+  });
+
+  it('keeps only rows matching a string value', () => {
+    const result = applyFilter(sampleData, { city: 'Helsinki' });
+    expect(result).toHaveLength(3);
+    expect(result.every((r) => r.city === 'Helsinki')).toBe(true);
+  });
+
+  it('coerces numeric values when matching', () => {
+    const result = applyFilter(sampleData, { age: 30 });
+    expect(result).toHaveLength(1);
+    expect(result[0]?.name).toBe('Alice');
+  });
+
+  it('ignores empty-string filter entries', () => {
+    expect(applyFilter(sampleData, { city: '' })).toHaveLength(sampleData.length);
+  });
+});
+
+describe('boxPlotData', () => {
+  it('builds one quartile datum per numeric column', () => {
+    const result = boxPlotData(sampleData, ['age', 'score']);
+    expect(result.map((d) => d.label)).toEqual(['age', 'score']);
+    expect(result[0]?.values.Q2).toBeDefined();
+  });
+
+  it('drops non-numeric values before computing quartiles', () => {
+    const rows = [{ x: 1 }, { x: 'nope' }, { x: 3 }, { x: 2 }];
+    const result = boxPlotData(rows, ['x']);
+    expect(result[0]?.values.Q2).toBeGreaterThan(0);
   });
 });

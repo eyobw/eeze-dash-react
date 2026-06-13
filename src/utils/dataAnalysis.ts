@@ -226,3 +226,36 @@ export function radarChartDataGenerator(
     return datum;
   });
 }
+
+/**
+ * Filter rows by an equality map. Values are compared as strings so numeric
+ * and string columns both match. Empty/undefined filter entries are ignored.
+ */
+export function applyFilter(
+  data: Record<string, unknown>[],
+  filter: Record<string, unknown>
+): Record<string, unknown>[] {
+  const entries = Object.entries(filter).filter(
+    ([, v]) => v !== undefined && v !== ''
+  );
+  if (entries.length === 0) return data;
+  return data.filter((row) =>
+    entries.every(([key, value]) => String(row[key]) === String(value))
+  );
+}
+
+/**
+ * Build box-plot quartile data for each selected numeric column.
+ */
+export function boxPlotData(
+  data: Record<string, unknown>[],
+  numericColumns: string[]
+): BoxPlotDatum[] {
+  return numericColumns.map((col) => {
+    const values = data
+      .map((row) => Number(row[col]))
+      .filter((v) => !isNaN(v))
+      .sort((a, b) => a - b);
+    return getQuartiles(values, col);
+  });
+}
