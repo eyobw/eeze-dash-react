@@ -105,7 +105,7 @@ export interface DashboardState {
 
 export type DashboardAction =
   | { type: 'LOAD_DATA'; payload: Record<string, unknown>[] }
-  | { type: 'ADD_WIDGET'; payload: Widget }
+  | { type: 'ADD_WIDGET'; payload: { id: string; config: WidgetConfig } }
   | { type: 'UPDATE_WIDGET'; payload: { id: string; config: WidgetConfig } }
   | { type: 'RENAME_WIDGET'; payload: { id: string; name: string } }
   | { type: 'REMOVE_WIDGET'; payload: string }

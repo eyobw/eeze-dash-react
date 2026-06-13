@@ -48,9 +48,7 @@ function reducer(state: DashboardState, action: DashboardAction): DashboardState
           if (w.id !== action.payload.id) return w;
           const name = action.payload.name.trim();
           if (name === '') {
-            // eslint-disable-next-line @typescript-eslint/no-unused-vars -- omit the name field to clear the override
-            const { name: _drop, ...rest } = w;
-            return rest;
+            return { id: w.id, config: w.config };
           }
           return { ...w, name };
         }),
