@@ -1,17 +1,17 @@
-export type ChartType =
-  | 'discreteBarChart'
-  | 'pieChart'
-  | 'multiBarChart'
-  | 'lineChart'
-  | 'boxPlotChart'
-  | 'areaChart'
-  | 'scatterPlot'
-  | 'horizontalBarChart'
-  | 'radarChart'
-  | 'stackedBarChart';
+export const CHART_TYPES = [
+  'lineChart',
+  'areaChart',
+  'pieChart',
+  'discreteBarChart',
+  'horizontalBarChart',
+  'multiBarChart',
+  'stackedBarChart',
+  'scatterPlot',
+  'radarChart',
+  'boxPlotChart',
+] as const;
 
-/** Legacy typo kept for sessionStorage backwards-compat */
-export type LegacyChartType = 'disrceteBarChart';
+export type ChartType = (typeof CHART_TYPES)[number];
 
 export interface FrequencyDatum {
   key: string;
@@ -51,6 +51,18 @@ export interface RadarDatum {
   subject: string;
   [series: string]: string | number;
 }
+
+export type WidgetConfig =
+  | { type: 'lineChart'; xColumn: string; yColumns: string[]; filter: Record<string, unknown>; maxRows: number }
+  | { type: 'areaChart'; xColumn: string; yColumns: string[]; filter: Record<string, unknown>; maxRows: number }
+  | { type: 'pieChart'; column: string }
+  | { type: 'discreteBarChart'; column: string }
+  | { type: 'horizontalBarChart'; column: string }
+  | { type: 'multiBarChart'; xField: string; yField: string; numericField: string | null }
+  | { type: 'stackedBarChart'; xField: string; yField: string; numericField: string | null }
+  | { type: 'scatterPlot'; xColumn: string; yColumn: string }
+  | { type: 'radarChart'; numericColumns: string[]; groupColumn: string | null }
+  | { type: 'boxPlotChart'; numericColumns: string[] };
 
 export type ChartData =
   | FrequencyDatum[]         // pie
