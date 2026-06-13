@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 
 interface Props {
   value: string;
@@ -21,18 +21,25 @@ export default function InlineEdit({
 }: Props) {
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState(value);
+  const cancelled = useRef(false);
 
   const start = () => {
+    cancelled.current = false;
     setDraft(value);
     setEditing(true);
   };
 
   const commit = () => {
+    if (cancelled.current) {
+      cancelled.current = false;
+      return;
+    }
     setEditing(false);
     if (draft !== value) onCommit(draft);
   };
 
   const cancel = () => {
+    cancelled.current = true;
     setEditing(false);
     setDraft(value);
   };
@@ -86,6 +93,7 @@ export default function InlineEdit({
     <span
       role="button"
       tabIndex={0}
+      aria-label={value ? undefined : ariaLabel}
       className={displayClassName}
       onMouseDown={stop}
       onClick={start}

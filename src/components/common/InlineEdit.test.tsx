@@ -31,6 +31,17 @@ describe('InlineEdit', () => {
     expect(onCommit).not.toHaveBeenCalled();
   });
 
+  it('does not commit if a blur fires after Escape', () => {
+    const onCommit = vi.fn();
+    render(<InlineEdit value="Hello" onCommit={onCommit} ariaLabel="title" />);
+    fireEvent.click(screen.getByText('Hello'));
+    const input = screen.getByLabelText('title');
+    fireEvent.change(input, { target: { value: 'World' } });
+    fireEvent.keyDown(input, { key: 'Escape' });
+    fireEvent.blur(input);
+    expect(onCommit).not.toHaveBeenCalled();
+  });
+
   it('shows a placeholder when the value is empty', () => {
     render(<InlineEdit value="" onCommit={() => {}} ariaLabel="title" placeholder="Untitled" />);
     expect(screen.getByText('Untitled')).toBeInTheDocument();
