@@ -148,6 +148,12 @@ describe('applyFilter', () => {
     expect(result.every((r) => r.city === 'Helsinki')).toBe(true);
   });
 
+  it('matches all keys (AND logic) for multi-key filters', () => {
+    const result = applyFilter(sampleData, { city: 'Helsinki', gender: 'F' });
+    expect(result).toHaveLength(2);
+    expect(result.map((r) => r.name)).toEqual(['Alice', 'Eve']);
+  });
+
   it('coerces numeric values when matching', () => {
     const result = applyFilter(sampleData, { age: 30 });
     expect(result).toHaveLength(1);
@@ -169,6 +175,7 @@ describe('boxPlotData', () => {
   it('drops non-numeric values before computing quartiles', () => {
     const rows = [{ x: 1 }, { x: 'nope' }, { x: 3 }, { x: 2 }];
     const result = boxPlotData(rows, ['x']);
-    expect(result[0]?.values.Q2).toBeGreaterThan(0);
+    const expected = getQuartiles([1, 2, 3].sort((a, b) => a - b), 'x');
+    expect(result[0]).toEqual(expected);
   });
 });
