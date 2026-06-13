@@ -76,8 +76,7 @@ export type ChartData =
 export interface Widget {
   id: string;
   name: string;
-  type: ChartType;
-  data: ChartData;
+  config: WidgetConfig;
 }
 
 export interface LayoutItem {
@@ -107,6 +106,7 @@ export interface DashboardState {
 export type DashboardAction =
   | { type: 'LOAD_DATA'; payload: Record<string, unknown>[] }
   | { type: 'ADD_WIDGET'; payload: Widget }
+  | { type: 'UPDATE_WIDGET'; payload: Widget }
   | { type: 'REMOVE_WIDGET'; payload: string }
   | { type: 'UPDATE_LAYOUTS'; payload: LayoutItem[] }
   | { type: 'RESTORE_DASHBOARD'; payload: { data: Record<string, unknown>[]; widgets: Widget[]; layouts: LayoutItem[] } }

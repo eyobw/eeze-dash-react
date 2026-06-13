@@ -25,7 +25,7 @@ describe('sessionStorageHelper', () => {
 
   it('saves and loads dashboard', () => {
     const widgets = [
-      { id: '1', name: 'Test', type: 'pieChart' as const, data: [] },
+      { id: '1', name: 'Test', config: { type: 'pieChart' as const, column: 'gender' } },
     ];
     const layouts = [{ i: '1', x: 0, y: 0, w: 2, h: 2 }];
     saveDashboard(widgets, layouts);
@@ -34,20 +34,17 @@ describe('sessionStorageHelper', () => {
     expect(loaded?.layouts).toEqual(layouts);
   });
 
-  it('handles legacy disrceteBarChart typo', () => {
-    const legacy = {
+  it('drops widgets that lack a valid config', () => {
+    const stored = {
       widgets: [
-        {
-          name: 'Bar Chart',
-          type: 'disrceteBarChart',
-          chart: { data: [{ key: 'A', value: 1 }] },
-        },
+        { id: '1', name: 'Bad', type: 'pieChart', data: [] },
+        { id: '2', name: 'Good', config: { type: 'pieChart', column: 'gender' } },
       ],
     };
-    sessionStorage.setItem('eeze_dashboard', JSON.stringify(legacy));
+    sessionStorage.setItem('eeze_dashboard', JSON.stringify(stored));
     const loaded = loadDashboard();
-    expect(loaded?.widgets[0].type).toBe('discreteBarChart');
-    expect(loaded?.widgets[0].data).toEqual([{ key: 'A', value: 1 }]);
+    expect(loaded?.widgets).toHaveLength(1);
+    expect(loaded?.widgets[0].id).toBe('2');
   });
 
   it('clears all storage', () => {

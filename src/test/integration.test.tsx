@@ -4,7 +4,6 @@ import { MemoryRouter } from 'react-router-dom';
 import { DashboardProvider } from '@/context/DashboardContext';
 import DashboardPage from '@/components/dashboard/DashboardPage';
 import AboutPage from '@/components/about/AboutPage';
-import App from '@/App';
 
 const sampleData = [
   { name: 'Alice', age: 30, city: 'Helsinki', salary: 55000, department: 'Engineering', gender: 'F', years_exp: 5 },
@@ -66,9 +65,9 @@ describe('Integration: Upload Flow', () => {
     uploadFile(container);
 
     await waitFor(() => {
-      expect(screen.getByText('Line Charts')).toBeInTheDocument();
-      expect(screen.getByText('Pie and Bar Charts')).toBeInTheDocument();
-      expect(screen.getByText('Multi Bar Charts')).toBeInTheDocument();
+      expect(screen.getByText('Line Chart')).toBeInTheDocument();
+      expect(screen.getByText('Pie Chart')).toBeInTheDocument();
+      expect(screen.getByText('Multi Bar')).toBeInTheDocument();
       expect(screen.getByText('Box Plot')).toBeInTheDocument();
     });
   });
@@ -135,126 +134,55 @@ describe('Integration: Upload Flow', () => {
   });
 });
 
-describe('Integration: Pie/Bar Modal', () => {
-  it('opens pie/bar modal and lists columns', async () => {
+describe('Integration: Pie Chart via ConfigModal', () => {
+  it('opens the pie config modal and lists bar/pie columns', async () => {
     const { container } = renderDashboard();
     uploadFile(container);
 
-    await waitFor(() => {
-      expect(screen.getByText('Pie and Bar Charts')).toBeInTheDocument();
-    });
-
-    fireEvent.click(screen.getByText('Pie and Bar Charts'));
+    await waitFor(() => expect(screen.getByText('Pie Chart')).toBeInTheDocument());
+    fireEvent.click(screen.getByText('Pie Chart'));
 
     await waitFor(() => {
-      expect(screen.getByText('Pie Chart and Bar Chart')).toBeInTheDocument();
-      // gender has <=4 unique values -> should be listed
+      expect(screen.getByText('Pie Chart settings')).toBeInTheDocument();
       expect(screen.getByText('gender')).toBeInTheDocument();
-      // city should be listed (3 unique values)
       expect(screen.getByText('city')).toBeInTheDocument();
     });
   });
 
-  it('creates a pie chart for gender (<=4 unique)', async () => {
+  it('creates a pie chart widget for a selected column', async () => {
     const { container } = renderDashboard();
     uploadFile(container);
 
-    await waitFor(() => {
-      expect(screen.getByText('Pie and Bar Charts')).toBeInTheDocument();
-    });
+    await waitFor(() => expect(screen.getByText('Pie Chart')).toBeInTheDocument());
+    fireEvent.click(screen.getByText('Pie Chart'));
 
-    fireEvent.click(screen.getByText('Pie and Bar Charts'));
+    await waitFor(() => expect(screen.getByText('gender')).toBeInTheDocument());
+    const radio = screen.getByText('gender').closest('label')?.querySelector('input');
+    if (radio) fireEvent.click(radio);
 
-    await waitFor(() => {
-      expect(screen.getByText('gender')).toBeInTheDocument();
-    });
-
-    // Find and check the gender checkbox
-    const genderLabel = screen.getByText('gender');
-    const checkbox = genderLabel.closest('label')?.querySelector('input[type="checkbox"]');
-    if (checkbox) {
-      fireEvent.click(checkbox);
-    }
-
-    // Close modal
-    fireEvent.click(screen.getByText('Close'));
+    fireEvent.click(screen.getByText('Draw'));
 
     await waitFor(() => {
       expect(screen.getByText('Pie Chart for gender')).toBeInTheDocument();
     });
   });
-
-  it('creates a bar chart for department (>4 unique)', async () => {
-    const { container } = renderDashboard();
-    uploadFile(container);
-
-    await waitFor(() => {
-      expect(screen.getByText('Pie and Bar Charts')).toBeInTheDocument();
-    });
-
-    fireEvent.click(screen.getByText('Pie and Bar Charts'));
-
-    await waitFor(() => {
-      expect(screen.getByText('department')).toBeInTheDocument();
-    });
-
-    const deptLabel = screen.getByText('department');
-    const checkbox = deptLabel.closest('label')?.querySelector('input[type="checkbox"]');
-    if (checkbox) {
-      fireEvent.click(checkbox);
-    }
-
-    fireEvent.click(screen.getByText('Close'));
-
-    await waitFor(() => {
-      // department has 3 unique values -> pie chart
-      expect(screen.getByText('Pie Chart for department')).toBeInTheDocument();
-    });
-  });
 });
 
-describe('Integration: Box Plot Modal', () => {
-  it('opens box plot modal with numeric columns', async () => {
+describe('Integration: Box Plot via ConfigModal', () => {
+  it('creates a box plot widget', async () => {
     const { container } = renderDashboard();
     uploadFile(container);
 
-    await waitFor(() => {
-      expect(screen.getByText('Box Plot')).toBeInTheDocument();
-    });
-
+    await waitFor(() => expect(screen.getByText('Box Plot')).toBeInTheDocument());
     fireEvent.click(screen.getByText('Box Plot'));
 
-    await waitFor(() => {
-      expect(screen.getByText('Box Plot Form')).toBeInTheDocument();
-      expect(screen.getByText('age')).toBeInTheDocument();
-      expect(screen.getByText('salary')).toBeInTheDocument();
-    });
-  });
+    await waitFor(() => expect(screen.getByText('Box Plot settings')).toBeInTheDocument());
+    const checkbox = screen.getByText('age').closest('label')?.querySelector('input');
+    if (checkbox) fireEvent.click(checkbox);
 
-  it('creates box plot chart', async () => {
-    const { container } = renderDashboard();
-    uploadFile(container);
+    fireEvent.click(screen.getByText('Draw'));
 
     await waitFor(() => {
-      expect(screen.getByText('Box Plot')).toBeInTheDocument();
-    });
-
-    fireEvent.click(screen.getByText('Box Plot'));
-
-    await waitFor(() => {
-      expect(screen.getByText('age')).toBeInTheDocument();
-    });
-
-    const ageLabel = screen.getByText('age');
-    const checkbox = ageLabel.closest('label')?.querySelector('input[type="checkbox"]');
-    if (checkbox) {
-      fireEvent.click(checkbox);
-    }
-
-    fireEvent.click(screen.getByText('Draw Chart'));
-
-    await waitFor(() => {
-      // "Box Plot" appears in sidebar and as widget title h5
       const boxPlotElements = screen.getAllByText('Box Plot');
       expect(boxPlotElements.length).toBeGreaterThanOrEqual(2);
     });

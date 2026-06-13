@@ -9,10 +9,11 @@ import {
 import type {
   DashboardState,
   DashboardAction,
-  Widget,
   LayoutItem,
+  WidgetConfig,
 } from '@/types';
 import { analyzeColumns } from '@/utils/dataAnalysis';
+import { makeWidgetName } from '@/charts/chartRegistry';
 import { useDashboardPersistence, useAutoSave } from '@/hooks/useDashboardPersistence';
 import { useGridLayout } from '@/hooks/useGridLayout';
 
@@ -62,7 +63,7 @@ interface DashboardContextValue {
   state: DashboardState;
   dispatch: React.Dispatch<DashboardAction>;
   loadData: (data: Record<string, unknown>[]) => void;
-  addWidget: (widget: Omit<Widget, 'id'>) => void;
+  addWidget: (config: WidgetConfig) => void;
   removeWidget: (id: string) => void;
   updateLayouts: (layouts: LayoutItem[]) => void;
   clearDashboard: () => void;
@@ -98,17 +99,12 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
   );
 
   const addWidget = useCallback(
-    (widget: Omit<Widget, 'id'>) => {
+    (config: WidgetConfig) => {
       const id = crypto.randomUUID();
+      const name = makeWidgetName(config);
       const layoutItem = createLayoutItem(id, state.layouts);
-      dispatch({
-        type: 'ADD_WIDGET',
-        payload: { ...widget, id },
-      });
-      dispatch({
-        type: 'UPDATE_LAYOUTS',
-        payload: [...state.layouts, layoutItem],
-      });
+      dispatch({ type: 'ADD_WIDGET', payload: { id, name, config } });
+      dispatch({ type: 'UPDATE_LAYOUTS', payload: [...state.layouts, layoutItem] });
     },
     [createLayoutItem, state.layouts]
   );
@@ -143,6 +139,7 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
   );
 }
 
+// eslint-disable-next-line react-refresh/only-export-components -- hook is colocated with its provider by design
 export function useDashboard(): DashboardContextValue {
   const context = useContext(DashboardContext);
   if (!context) {

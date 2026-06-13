@@ -1,4 +1,5 @@
 import type { Widget, LayoutItem } from '@/types';
+import { CHART_TYPES } from '@/types';
 
 const KEYS = {
   data: 'eeze_data',
@@ -44,42 +45,32 @@ export function saveDashboard(widgets: Widget[], layouts: LayoutItem[]): void {
   sessionStorage.setItem(KEYS.dashboard, JSON.stringify(payload));
 }
 
+const KNOWN_TYPES = new Set<string>(CHART_TYPES);
+
+function isValidWidget(value: unknown): value is Widget {
+  if (typeof value !== 'object' || value === null) return false;
+  const w = value as Record<string, unknown>;
+  if (typeof w.id !== 'string' || typeof w.name !== 'string') return false;
+  const config = w.config as Record<string, unknown> | undefined;
+  if (!config || typeof config.type !== 'string' || !KNOWN_TYPES.has(config.type)) {
+    return false;
+  }
+  return true;
+}
+
 export function loadDashboard(): StoredDashboard | null {
   const raw = sessionStorage.getItem(KEYS.dashboard);
   if (!raw) return null;
   try {
-    const parsed = JSON.parse(raw);
-
-    // Handle legacy format (old AngularJS app stored {widgets: [...]})
-    if (parsed.widgets) {
-      const widgets: Widget[] = parsed.widgets.map(
-        (w: Record<string, unknown>) => {
-          // Handle legacy typo 'disrceteBarChart' -> 'discreteBarChart'
-          let type = w.type as string;
-          if (type === 'disrceteBarChart') {
-            type = 'discreteBarChart';
-          }
-
-          // Legacy format stored chart data inside widget.chart.data
-          const chartObj = w.chart as Record<string, unknown> | undefined;
-          const data = chartObj?.data ?? w.data;
-
-          return {
-            id: (w.id as string) ?? crypto.randomUUID(),
-            name: w.name as string,
-            type,
-            data,
-          };
-        }
-      );
-
-      return {
-        widgets,
-        layouts: parsed.layouts ?? [],
-      };
-    }
-
-    return parsed;
+    const parsed = JSON.parse(raw) as { widgets?: unknown[]; layouts?: LayoutItem[] };
+    const widgets = (parsed.widgets ?? []).filter((w) => {
+      const ok = isValidWidget(w);
+      if (!ok) {
+        console.warn('Dropping incompatible stored widget', w);
+      }
+      return ok;
+    }) as Widget[];
+    return { widgets, layouts: parsed.layouts ?? [] };
   } catch {
     return null;
   }

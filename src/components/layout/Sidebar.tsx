@@ -1,15 +1,10 @@
+import { CHART_TYPES, type ChartType } from '@/types';
+import { chartRegistry } from '@/charts/chartRegistry';
+
 interface SidebarProps {
   open: boolean;
   onToggle: () => void;
-  onOpenLineChart: () => void;
-  onOpenPieBar: () => void;
-  onOpenMultiBar: () => void;
-  onOpenBoxPlot: () => void;
-  onOpenAreaChart: () => void;
-  onOpenScatterPlot: () => void;
-  onOpenHorizontalBar: () => void;
-  onOpenRadarChart: () => void;
-  onOpenStackedBar: () => void;
+  onOpenChart: (type: ChartType) => void;
   activeTab: 'dashboard' | 'table';
   onTabChange: (tab: 'dashboard' | 'table') => void;
 }
@@ -20,15 +15,7 @@ const btnClass =
 export default function Sidebar({
   open,
   onToggle,
-  onOpenLineChart,
-  onOpenPieBar,
-  onOpenMultiBar,
-  onOpenBoxPlot,
-  onOpenAreaChart,
-  onOpenScatterPlot,
-  onOpenHorizontalBar,
-  onOpenRadarChart,
-  onOpenStackedBar,
+  onOpenChart,
   activeTab,
   onTabChange,
 }: SidebarProps) {
@@ -81,51 +68,13 @@ export default function Sidebar({
         </li>
 
         {/* Chart creation buttons */}
-        <li className="h-10">
-          <button onClick={onOpenLineChart} className={btnClass} style={{ width: 250 }}>
-            Line Charts
-          </button>
-        </li>
-        <li className="h-10">
-          <button onClick={onOpenAreaChart} className={btnClass} style={{ width: 250 }}>
-            Area Charts
-          </button>
-        </li>
-        <li className="h-10">
-          <button onClick={onOpenPieBar} className={btnClass} style={{ width: 250 }}>
-            Pie and Bar Charts
-          </button>
-        </li>
-        <li className="h-10">
-          <button onClick={onOpenHorizontalBar} className={btnClass} style={{ width: 250 }}>
-            Horizontal Bar
-          </button>
-        </li>
-        <li className="h-10">
-          <button onClick={onOpenMultiBar} className={btnClass} style={{ width: 250 }}>
-            Multi Bar Charts
-          </button>
-        </li>
-        <li className="h-10">
-          <button onClick={onOpenStackedBar} className={btnClass} style={{ width: 250 }}>
-            Stacked Bar
-          </button>
-        </li>
-        <li className="h-10">
-          <button onClick={onOpenScatterPlot} className={btnClass} style={{ width: 250 }}>
-            Scatter Plot
-          </button>
-        </li>
-        <li className="h-10">
-          <button onClick={onOpenRadarChart} className={btnClass} style={{ width: 250 }}>
-            Radar Chart
-          </button>
-        </li>
-        <li className="h-10">
-          <button onClick={onOpenBoxPlot} className={btnClass} style={{ width: 250 }}>
-            Box Plot
-          </button>
-        </li>
+        {CHART_TYPES.map((type) => (
+          <li className="h-10" key={type}>
+            <button onClick={() => onOpenChart(type)} className={btnClass} style={{ width: 250 }}>
+              {chartRegistry[type].label}
+            </button>
+          </li>
+        ))}
       </ul>
     </div>
   );
