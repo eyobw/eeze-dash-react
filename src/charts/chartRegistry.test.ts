@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { chartRegistry, deriveChartData, makeWidgetName } from './chartRegistry';
+import { chartRegistry, deriveChartData, makeWidgetName, isConfigValid } from './chartRegistry';
 import { CHART_TYPES } from '@/types';
 import { analyzeColumns } from '@/utils/dataAnalysis';
 
@@ -83,5 +83,17 @@ describe('makeWidgetName', () => {
   });
   it('names a pie chart from its column', () => {
     expect(makeWidgetName({ type: 'pieChart', column: 'gender' })).toBe('Pie Chart for gender');
+  });
+});
+
+describe('isConfigValid', () => {
+  it('rejects a multi bar config whose x and y fields are the same', () => {
+    expect(isConfigValid({ type: 'multiBarChart', xField: 'city', yField: 'city', numericField: null })).toBe(false);
+  });
+  it('accepts a multi bar config with distinct x and y fields', () => {
+    expect(isConfigValid({ type: 'multiBarChart', xField: 'city', yField: 'gender', numericField: null })).toBe(true);
+  });
+  it('rejects a radar config with fewer than 3 numeric columns', () => {
+    expect(isConfigValid({ type: 'radarChart', numericColumns: ['age', 'score'], groupColumn: null })).toBe(false);
   });
 });

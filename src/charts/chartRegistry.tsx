@@ -79,11 +79,38 @@ function lineLikeTransform(
   return lineChartDataGenerator(sliced, config.xColumn, config.yColumns);
 }
 
+const multiBarFields: FieldDescriptor[] = [
+  { key: 'xField', label: 'First item (X)', kind: 'single', source: 'barPieColumns' },
+  { key: 'yField', label: 'Compare with (Y)', kind: 'single', source: 'barPieColumns', excludes: 'xField' },
+  { key: 'numericField', label: 'Sum total (optional)', kind: 'optional-single', source: 'numericColumns' },
+];
+
+function multiBarDefaults(
+  a: DatasetAnalysis
+): { xField: string; yField: string; numericField: string | null } {
+  return {
+    xField: a.barPieColumns[0] ?? '',
+    yField: a.barPieColumns[1] ?? '',
+    numericField: null,
+  };
+}
+
+function multiBarTransform(
+  rows: Row[],
+  config: { xField: string; yField: string; numericField: string | null }
+): MultiBarSeries[] {
+  return nestMultiBarGraphData(rows, config.xField, config.yField, config.numericField);
+}
+
+function multiBarValidate(config: { xField: string; yField: string }): boolean {
+  return config.xField !== '' && config.yField !== '' && config.xField !== config.yField;
+}
+
 export const chartRegistry: { [T in ChartType]: ChartDef<T> } = {
   lineChart: {
     type: 'lineChart',
     label: 'Line Chart',
-    transform: (rows, c) => lineLikeTransform(rows, c),
+    transform: lineLikeTransform,
     Component: ({ data }) => <LineChartWidget data={data as LineSeries[]} />,
     fields: lineLikeFields,
     defaults: (a, rowCount) => ({
@@ -98,7 +125,7 @@ export const chartRegistry: { [T in ChartType]: ChartDef<T> } = {
   areaChart: {
     type: 'areaChart',
     label: 'Area Chart',
-    transform: (rows, c) => lineLikeTransform(rows, c),
+    transform: lineLikeTransform,
     Component: ({ data }) => <AreaChartWidget data={data as LineSeries[]} />,
     fields: lineLikeFields,
     defaults: (a, rowCount) => ({
@@ -143,37 +170,21 @@ export const chartRegistry: { [T in ChartType]: ChartDef<T> } = {
   multiBarChart: {
     type: 'multiBarChart',
     label: 'Multi Bar',
-    transform: (rows, c) => nestMultiBarGraphData(rows, c.xField, c.yField, c.numericField),
+    transform: multiBarTransform,
     Component: ({ data }) => <MultiBarChart data={data as MultiBarSeries[]} />,
-    fields: [
-      { key: 'xField', label: 'First item (X)', kind: 'single', source: 'barPieColumns' },
-      { key: 'yField', label: 'Compare with (Y)', kind: 'single', source: 'barPieColumns', excludes: 'xField' },
-      { key: 'numericField', label: 'Sum total (optional)', kind: 'optional-single', source: 'numericColumns' },
-    ],
-    defaults: (a) => ({
-      xField: a.barPieColumns[0] ?? '',
-      yField: a.barPieColumns[1] ?? '',
-      numericField: null,
-    }),
-    validate: (c) => c.xField !== '' && c.yField !== '' && c.xField !== c.yField,
+    fields: multiBarFields,
+    defaults: multiBarDefaults,
+    validate: multiBarValidate,
     makeName: (c) => `${c.xField} vs ${c.yField}`,
   },
   stackedBarChart: {
     type: 'stackedBarChart',
     label: 'Stacked Bar',
-    transform: (rows, c) => nestMultiBarGraphData(rows, c.xField, c.yField, c.numericField),
+    transform: multiBarTransform,
     Component: ({ data }) => <StackedBarChart data={data as MultiBarSeries[]} />,
-    fields: [
-      { key: 'xField', label: 'First item (X)', kind: 'single', source: 'barPieColumns' },
-      { key: 'yField', label: 'Compare with (Y)', kind: 'single', source: 'barPieColumns', excludes: 'xField' },
-      { key: 'numericField', label: 'Sum total (optional)', kind: 'optional-single', source: 'numericColumns' },
-    ],
-    defaults: (a) => ({
-      xField: a.barPieColumns[0] ?? '',
-      yField: a.barPieColumns[1] ?? '',
-      numericField: null,
-    }),
-    validate: (c) => c.xField !== '' && c.yField !== '' && c.xField !== c.yField,
+    fields: multiBarFields,
+    defaults: multiBarDefaults,
+    validate: multiBarValidate,
     makeName: (c) => `Stacked: ${c.xField} vs ${c.yField}`,
   },
   scatterPlot: {
