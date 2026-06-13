@@ -127,14 +127,11 @@ export function nestMultiBarGraphData(
 export function lineChartDataGenerator(
   data: Record<string, unknown>[],
   xColumn: string,
-  yColumns: string[],
-  maxRows?: number
+  yColumns: string[]
 ): LineSeries[] {
-  const sliced = maxRows ? data.slice(0, maxRows) : data;
-
   return yColumns.map((col) => ({
     key: col,
-    values: sliced.map((row) => ({
+    values: data.map((row) => ({
       x: row[xColumn],
       y: Number(row[col]) || 0,
     })),

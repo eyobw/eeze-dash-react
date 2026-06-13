@@ -164,8 +164,11 @@ re-derives. `DashboardPage` collapses its 9 chart-modal `useState` booleans into
 
 `saveDashboard` stores `{ widgets: [{ id, name, config }], layouts }`. The legacy AngularJS
 migration block in `sessionStorageHelper.ts` is deleted. On load, each widget is validated
-(known `config.type` plus required keys present); invalid widgets are dropped with a
-`console.warn` naming the dropped id. Raw-dataset persistence is unchanged.
+(string `id`/`name` and a `config` whose `type` is a known `ChartType`); invalid widgets are
+dropped with a `console.warn`. The check is intentionally lightweight — it does not import the
+chart registry into the storage layer — because the only writer is the typed `saveDashboard`,
+and a config with a missing field renders an empty chart rather than crashing (transforms read
+absent columns defensively). Raw-dataset persistence is unchanged.
 
 ## Behavior Changes (intentional)
 

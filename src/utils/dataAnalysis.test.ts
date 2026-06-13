@@ -107,11 +107,6 @@ describe('lineChartDataGenerator', () => {
     expect(result[0].values.length).toBe(5);
     expect(result[0].values[0]).toEqual({ x: 'Alice', y: 30 });
   });
-
-  it('respects maxRows limit', () => {
-    const result = lineChartDataGenerator(sampleData, 'name', ['age'], 3);
-    expect(result[0].values.length).toBe(3);
-  });
 });
 
 describe('getQuartiles', () => {
