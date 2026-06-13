@@ -11,7 +11,17 @@ import InlineEdit from '@/components/common/InlineEdit';
 import type { ChartType, WidgetConfig } from '@/types';
 
 export default function DashboardPage() {
-  const { state, addWidget, updateWidget, renameWidget, removeWidget, updateLayouts, clearDashboard, setDashboardTitle, setDashboardDescription } = useDashboard();
+  const {
+    state,
+    addWidget,
+    updateWidget,
+    renameWidget,
+    removeWidget,
+    updateLayouts,
+    clearDashboard,
+    setDashboardTitle,
+    setDashboardDescription,
+  } = useDashboard();
 
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [activeTab, setActiveTab] = useState<'dashboard' | 'table'>('dashboard');

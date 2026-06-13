@@ -54,7 +54,7 @@ describe('Integration: Upload Flow', () => {
     uploadFile(container);
 
     await waitFor(() => {
-      // "Dashboard" appears in sidebar header, sidebar tab, and h3 heading
+      // "Dashboard" appears in the sidebar header and the sidebar tab
       expect(screen.getAllByText('Dashboard').length).toBeGreaterThanOrEqual(2);
       expect(screen.getByText('Clear Dashboard')).toBeInTheDocument();
     });
