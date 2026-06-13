@@ -264,3 +264,29 @@ describe('Integration: Routing', () => {
     expect(screen.getByText('Customizable Dash App')).toBeInTheDocument();
   });
 });
+
+describe('Integration: Edit widget', () => {
+  it('re-renders a widget under a new name after editing its config', async () => {
+    const { container } = renderDashboard();
+    uploadFile(container);
+
+    // Create a pie chart for gender
+    await waitFor(() => expect(screen.getByText('Pie Chart')).toBeInTheDocument());
+    fireEvent.click(screen.getByText('Pie Chart'));
+    await waitFor(() => expect(screen.getByText('gender')).toBeInTheDocument());
+    fireEvent.click(screen.getByText('gender').closest('label')!.querySelector('input')!);
+    fireEvent.click(screen.getByText('Draw'));
+    await waitFor(() => expect(screen.getByText('Pie Chart for gender')).toBeInTheDocument());
+
+    // Edit it to use city instead
+    fireEvent.click(screen.getByTitle('Edit chart'));
+    await waitFor(() => expect(screen.getByText('Pie Chart settings')).toBeInTheDocument());
+    fireEvent.click(screen.getByText('city').closest('label')!.querySelector('input')!);
+    fireEvent.click(screen.getByText('Draw'));
+
+    await waitFor(() => {
+      expect(screen.getByText('Pie Chart for city')).toBeInTheDocument();
+      expect(screen.queryByText('Pie Chart for gender')).not.toBeInTheDocument();
+    });
+  });
+});

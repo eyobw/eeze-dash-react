@@ -35,6 +35,13 @@ function reducer(state: DashboardState, action: DashboardAction): DashboardState
         ...state,
         widgets: [...state.widgets, action.payload],
       };
+    case 'UPDATE_WIDGET':
+      return {
+        ...state,
+        widgets: state.widgets.map((w) =>
+          w.id === action.payload.id ? action.payload : w
+        ),
+      };
     case 'REMOVE_WIDGET':
       return {
         ...state,
@@ -64,6 +71,7 @@ interface DashboardContextValue {
   dispatch: React.Dispatch<DashboardAction>;
   loadData: (data: Record<string, unknown>[]) => void;
   addWidget: (config: WidgetConfig) => void;
+  updateWidget: (id: string, config: WidgetConfig) => void;
   removeWidget: (id: string) => void;
   updateLayouts: (layouts: LayoutItem[]) => void;
   clearDashboard: () => void;
@@ -109,6 +117,13 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
     [createLayoutItem, state.layouts]
   );
 
+  const updateWidget = useCallback((id: string, config: WidgetConfig) => {
+    dispatch({
+      type: 'UPDATE_WIDGET',
+      payload: { id, name: makeWidgetName(config), config },
+    });
+  }, []);
+
   const removeWidget = useCallback((id: string) => {
     dispatch({ type: 'REMOVE_WIDGET', payload: id });
   }, []);
@@ -129,6 +144,7 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
         dispatch,
         loadData,
         addWidget,
+        updateWidget,
         removeWidget,
         updateLayouts,
         clearDashboard,

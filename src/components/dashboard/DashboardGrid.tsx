@@ -8,6 +8,7 @@ interface Props {
   layouts: LayoutItem[];
   onLayoutChange: (layouts: LayoutItem[]) => void;
   onRemoveWidget: (id: string) => void;
+  onEditWidget: (id: string) => void;
 }
 
 export default function DashboardGrid({
@@ -15,6 +16,7 @@ export default function DashboardGrid({
   layouts,
   onLayoutChange,
   onRemoveWidget,
+  onEditWidget,
 }: Props) {
   const { width, containerRef, mounted } = useContainerWidth();
 
@@ -44,7 +46,7 @@ export default function DashboardGrid({
         >
           {widgets.map((widget) => (
             <div key={widget.id}>
-              <WidgetCard widget={widget} onRemove={onRemoveWidget} />
+              <WidgetCard widget={widget} onRemove={onRemoveWidget} onEdit={onEditWidget} />
             </div>
           ))}
         </ResponsiveGridLayout>

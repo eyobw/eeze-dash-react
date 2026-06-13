@@ -7,15 +7,36 @@ import DashboardGrid from './DashboardGrid';
 import DataTable from '@/components/table/DataTable';
 import ConfigModal from '@/components/modals/ConfigModal';
 import DeleteDashboardModal from '@/components/modals/DeleteDashboardModal';
-import type { ChartType } from '@/types';
+import type { ChartType, WidgetConfig } from '@/types';
 
 export default function DashboardPage() {
-  const { state, addWidget, removeWidget, updateLayouts, clearDashboard } = useDashboard();
+  const { state, addWidget, updateWidget, removeWidget, updateLayouts, clearDashboard } = useDashboard();
 
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [activeTab, setActiveTab] = useState<'dashboard' | 'table'>('dashboard');
   const [configType, setConfigType] = useState<ChartType | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
+
+  const editingWidget = state.widgets.find((w) => w.id === editingId) ?? null;
+
+  const openEdit = (id: string) => {
+    const widget = state.widgets.find((w) => w.id === id);
+    if (widget) {
+      setEditingId(id);
+      setConfigType(widget.config.type);
+    }
+  };
+
+  const closeConfig = () => {
+    setConfigType(null);
+    setEditingId(null);
+  };
+
+  const submitConfig = (config: WidgetConfig) => {
+    if (editingId) updateWidget(editingId, config);
+    else addWidget(config);
+  };
 
   if (!state.data || !state.analysis) {
     return <FileUploadPrompt />;
@@ -47,6 +68,7 @@ export default function DashboardPage() {
               layouts={state.layouts}
               onLayoutChange={updateLayouts}
               onRemoveWidget={removeWidget}
+              onEditWidget={openEdit}
             />
           </>
         )}
@@ -59,8 +81,9 @@ export default function DashboardPage() {
       <ConfigModal
         open={configType !== null}
         type={configType}
-        onClose={() => setConfigType(null)}
-        onSubmit={(config) => addWidget(config)}
+        initialConfig={editingWidget ? editingWidget.config : undefined}
+        onClose={closeConfig}
+        onSubmit={submitConfig}
       />
 
       <DeleteDashboardModal

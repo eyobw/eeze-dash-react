@@ -4,21 +4,31 @@ import ChartRenderer from '@/components/charts/ChartRenderer';
 interface Props {
   widget: Widget;
   onRemove: (id: string) => void;
+  onEdit: (id: string) => void;
 }
 
-export default function WidgetCard({ widget, onRemove }: Props) {
+export default function WidgetCard({ widget, onRemove, onEdit }: Props) {
   return (
     <div className="widget-card h-full border border-gray-300 bg-white relative pt-9">
       {/* Header - drag handle */}
       <div className="drag-handle bg-gray-200 px-2.5 border border-gray-300 cursor-move absolute w-full h-9 top-0 left-0 flex items-center justify-between">
         <h5 className="text-sm font-medium truncate flex-1">{widget.name}</h5>
-        <button
-          onClick={() => onRemove(widget.id)}
-          className="text-gray-400 hover:text-red-500 ml-2 text-lg leading-none"
-          title="Remove chart"
-        >
-          &times;
-        </button>
+        <div className="flex items-center gap-2 ml-2">
+          <button
+            onClick={() => onEdit(widget.id)}
+            className="text-gray-400 hover:text-blue-500 text-sm leading-none"
+            title="Edit chart"
+          >
+            &#9998;
+          </button>
+          <button
+            onClick={() => onRemove(widget.id)}
+            className="text-gray-400 hover:text-red-500 text-lg leading-none"
+            title="Remove chart"
+          >
+            &times;
+          </button>
+        </div>
       </div>
 
       {/* Chart content */}
