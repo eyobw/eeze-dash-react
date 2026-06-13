@@ -5,6 +5,7 @@ interface SidebarProps {
   open: boolean;
   onToggle: () => void;
   onOpenChart: (type: ChartType) => void;
+  onAddNote: () => void;
   activeTab: 'dashboard' | 'table';
   onTabChange: (tab: 'dashboard' | 'table') => void;
 }
@@ -16,6 +17,7 @@ export default function Sidebar({
   open,
   onToggle,
   onOpenChart,
+  onAddNote,
   activeTab,
   onTabChange,
 }: SidebarProps) {
@@ -75,6 +77,12 @@ export default function Sidebar({
             </button>
           </li>
         ))}
+
+        <li className="h-10">
+          <button onClick={onAddNote} className={btnClass} style={{ width: 250 }}>
+            Add note
+          </button>
+        </li>
       </ul>
     </div>
   );

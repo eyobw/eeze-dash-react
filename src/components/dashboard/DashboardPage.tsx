@@ -38,7 +38,7 @@ export default function DashboardPage() {
 
   const openEdit = (id: string) => {
     const widget = state.widgets.find((w) => w.id === id);
-    if (widget) {
+    if (widget && widget.config.type !== 'note') {
       setEditingId(id);
       setConfigType(widget.config.type);
     }
@@ -64,6 +64,7 @@ export default function DashboardPage() {
         open={sidebarOpen}
         onToggle={() => setSidebarOpen((prev) => !prev)}
         onOpenChart={openAdd}
+        onAddNote={() => addWidget({ type: 'note', text: '' })}
         activeTab={activeTab}
         onTabChange={setActiveTab}
       />
@@ -102,6 +103,7 @@ export default function DashboardPage() {
               onRemoveWidget={removeWidget}
               onEditWidget={openEdit}
               onRenameWidget={renameWidget}
+              onUpdateNote={(id, text) => updateWidget(id, { type: 'note', text })}
             />
           </>
         )}
@@ -114,7 +116,11 @@ export default function DashboardPage() {
       <ConfigModal
         open={configType !== null}
         type={configType}
-        initialConfig={editingWidget ? editingWidget.config : undefined}
+        initialConfig={
+          editingWidget && editingWidget.config.type !== 'note'
+            ? editingWidget.config
+            : undefined
+        }
         onClose={closeConfig}
         onSubmit={submitConfig}
       />

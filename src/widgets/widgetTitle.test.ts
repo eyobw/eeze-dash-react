@@ -18,4 +18,8 @@ describe('defaultName', () => {
   it('names a scatter plot from its columns', () => {
     expect(defaultName({ type: 'scatterPlot', xColumn: 'age', yColumn: 'score' })).toBe('age vs score');
   });
+
+  it('names a note "Note"', () => {
+    expect(defaultName({ type: 'note', text: 'hi' })).toBe('Note');
+  });
 });

@@ -10,6 +10,7 @@ interface Props {
   onRemoveWidget: (id: string) => void;
   onEditWidget: (id: string) => void;
   onRenameWidget: (id: string, name: string) => void;
+  onUpdateNote: (id: string, text: string) => void;
 }
 
 export default function DashboardGrid({
@@ -19,6 +20,7 @@ export default function DashboardGrid({
   onRemoveWidget,
   onEditWidget,
   onRenameWidget,
+  onUpdateNote,
 }: Props) {
   const { width, containerRef, mounted } = useContainerWidth();
 
@@ -53,6 +55,7 @@ export default function DashboardGrid({
                 onRemove={onRemoveWidget}
                 onEdit={onEditWidget}
                 onRename={onRenameWidget}
+                onUpdateNote={onUpdateNote}
               />
             </div>
           ))}

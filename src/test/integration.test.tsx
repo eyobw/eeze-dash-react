@@ -321,6 +321,27 @@ describe('Integration: Edit widget', () => {
   });
 });
 
+describe('Integration: Note widget', () => {
+  it('adds a note, edits its text, and persists it', async () => {
+    const { container, unmount } = renderDashboard();
+    uploadFile(container);
+
+    await waitFor(() => expect(screen.getByText('Add note')).toBeInTheDocument());
+    fireEvent.click(screen.getByText('Add note'));
+
+    await waitFor(() => expect(screen.getByText('Empty note — click to edit')).toBeInTheDocument());
+    fireEvent.click(screen.getByText('Empty note — click to edit'));
+    const textarea = screen.getByLabelText('Edit note');
+    fireEvent.change(textarea, { target: { value: 'Q3 up 12%' } });
+    fireEvent.blur(textarea);
+    await waitFor(() => expect(screen.getByText('Q3 up 12%')).toBeInTheDocument());
+
+    unmount();
+    renderDashboard();
+    await waitFor(() => expect(screen.getByText('Q3 up 12%')).toBeInTheDocument());
+  });
+});
+
 describe('Integration: Rename chart', () => {
   it('keeps a custom title after editing the chart config', async () => {
     const { container } = renderDashboard();

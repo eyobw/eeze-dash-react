@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 import type {
   ChartType,
   WidgetConfig,
+  ChartConfig,
   ChartData,
   DatasetAnalysis,
   LineSeries,
@@ -234,19 +235,19 @@ export const chartRegistry: { [T in ChartType]: ChartDef<T> } = {
  * The cast bridges the correlated discriminated union (config.type already
  * selects the matching transform).
  */
-export function deriveChartData(rows: Row[], config: WidgetConfig): ChartData {
+export function deriveChartData(rows: Row[], config: ChartConfig): ChartData {
   const def = chartRegistry[config.type];
-  return (def.transform as (rows: Row[], c: WidgetConfig) => ChartData)(rows, config);
+  return (def.transform as (rows: Row[], c: ChartConfig) => ChartData)(rows, config);
 }
 
 /** Build a widget's display name from its config. */
-export function makeWidgetName(config: WidgetConfig): string {
+export function makeWidgetName(config: ChartConfig): string {
   const def = chartRegistry[config.type];
-  return (def.makeName as (c: WidgetConfig) => string)(config);
+  return (def.makeName as (c: ChartConfig) => string)(config);
 }
 
 /** Validate a config (enables the modal's Draw button). */
-export function isConfigValid(config: WidgetConfig): boolean {
+export function isConfigValid(config: ChartConfig): boolean {
   const def = chartRegistry[config.type];
-  return (def.validate as (c: WidgetConfig) => boolean)(config);
+  return (def.validate as (c: ChartConfig) => boolean)(config);
 }

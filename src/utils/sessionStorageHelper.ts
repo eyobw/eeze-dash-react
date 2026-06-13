@@ -52,7 +52,7 @@ export function saveDashboard(
   sessionStorage.setItem(KEYS.dashboard, JSON.stringify(payload));
 }
 
-const KNOWN_TYPES = new Set<string>(CHART_TYPES);
+const KNOWN_TYPES = new Set<string>([...CHART_TYPES, 'note']);
 
 function isValidWidget(value: unknown): value is Widget {
   if (typeof value !== 'object' || value === null) return false;
@@ -83,10 +83,15 @@ export function loadDashboard(): StoredDashboard | null {
       }
       return ok;
     }) as Widget[];
+    const normalized = widgets.map((w) =>
+      w.config.type === 'note' && typeof (w.config as { text?: unknown }).text !== 'string'
+        ? { ...w, config: { type: 'note' as const, text: '' } }
+        : w
+    );
     return {
       title: typeof parsed.title === 'string' ? parsed.title : '',
       description: typeof parsed.description === 'string' ? parsed.description : '',
-      widgets,
+      widgets: normalized,
       layouts: parsed.layouts ?? [],
     };
   } catch {

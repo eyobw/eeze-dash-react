@@ -2,37 +2,37 @@ import { useState } from 'react';
 import Modal from './Modal';
 import { useDashboard } from '@/context/DashboardContext';
 import { chartRegistry, isConfigValid, type FieldDescriptor } from '@/charts/chartRegistry';
-import type { ChartType, WidgetConfig, DatasetAnalysis } from '@/types';
+import type { ChartType, ChartConfig, WidgetConfig, DatasetAnalysis } from '@/types';
 
 interface Props {
   open: boolean;
   type: ChartType | null;
-  initialConfig?: WidgetConfig;
+  initialConfig?: ChartConfig;
   onClose: () => void;
   onSubmit: (config: WidgetConfig) => void;
 }
 
 interface Session {
   type: ChartType;
-  initialConfig: WidgetConfig | undefined;
+  initialConfig: ChartConfig | undefined;
 }
 
 function buildConfig(
   type: ChartType,
-  initialConfig: WidgetConfig | undefined,
+  initialConfig: ChartConfig | undefined,
   analysis: DatasetAnalysis,
   rowCount: number
-): WidgetConfig {
+): ChartConfig {
   if (initialConfig) return initialConfig;
   const def = chartRegistry[type];
-  return { type, ...def.defaults(analysis, rowCount) } as WidgetConfig;
+  return { type, ...def.defaults(analysis, rowCount) } as ChartConfig;
 }
 
 export default function ConfigModal({ open, type, initialConfig, onClose, onSubmit }: Props) {
   const { state } = useDashboard();
   const analysis = state.analysis;
   const rowCount = state.data?.length ?? 0;
-  const [config, setConfig] = useState<WidgetConfig | null>(null);
+  const [config, setConfig] = useState<ChartConfig | null>(null);
   const [session, setSession] = useState<Session | null>(null);
 
   if (!open || !type || !analysis) {
@@ -52,7 +52,7 @@ export default function ConfigModal({ open, type, initialConfig, onClose, onSubm
   const valid = isConfigValid(config);
 
   const setField = (key: string, value: unknown) =>
-    setConfig((prev) => (prev ? ({ ...prev, [key]: value } as WidgetConfig) : prev));
+    setConfig((prev) => (prev ? ({ ...prev, [key]: value } as ChartConfig) : prev));
 
   const handleSubmit = () => {
     if (valid) {
@@ -99,7 +99,7 @@ interface FieldProps {
   field: FieldDescriptor;
   analysis: DatasetAnalysis;
   rowCount: number;
-  config: WidgetConfig;
+  config: ChartConfig;
   setField: (key: string, value: unknown) => void;
 }
 

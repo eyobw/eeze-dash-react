@@ -1,5 +1,6 @@
 import type { Widget } from '@/types';
 import ChartRenderer from '@/components/charts/ChartRenderer';
+import NoteWidget from './NoteWidget';
 import InlineEdit from '@/components/common/InlineEdit';
 import { widgetTitle } from '@/widgets/widgetTitle';
 
@@ -8,9 +9,10 @@ interface Props {
   onRemove: (id: string) => void;
   onEdit: (id: string) => void;
   onRename: (id: string, name: string) => void;
+  onUpdateNote: (id: string, text: string) => void;
 }
 
-export default function WidgetCard({ widget, onRemove, onEdit, onRename }: Props) {
+export default function WidgetCard({ widget, onRemove, onEdit, onRename, onUpdateNote }: Props) {
   return (
     <div className="widget-card h-full border border-gray-300 bg-white relative pt-9">
       {/* Header - drag handle */}
@@ -24,14 +26,16 @@ export default function WidgetCard({ widget, onRemove, onEdit, onRename }: Props
           inputClassName="text-sm font-medium flex-1 border rounded px-1"
         />
         <div className="flex items-center gap-2 ml-2">
-          <button
-            type="button"
-            onClick={() => onEdit(widget.id)}
-            className="text-gray-400 hover:text-blue-500 text-sm leading-none"
-            title="Edit chart"
-          >
-            &#9998;
-          </button>
+          {widget.config.type !== 'note' && (
+            <button
+              type="button"
+              onClick={() => onEdit(widget.id)}
+              className="text-gray-400 hover:text-blue-500 text-sm leading-none"
+              title="Edit chart"
+            >
+              &#9998;
+            </button>
+          )}
           <button
             type="button"
             onClick={() => onRemove(widget.id)}
@@ -45,7 +49,14 @@ export default function WidgetCard({ widget, onRemove, onEdit, onRename }: Props
 
       {/* Chart content */}
       <div className="h-[calc(100%-36px)] p-1">
-        <ChartRenderer widget={widget} />
+        {widget.config.type === 'note' ? (
+          <NoteWidget
+            text={widget.config.text}
+            onChange={(text) => onUpdateNote(widget.id, text)}
+          />
+        ) : (
+          <ChartRenderer config={widget.config} />
+        )}
       </div>
     </div>
   );

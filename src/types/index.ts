@@ -62,7 +62,11 @@ export type WidgetConfig =
   | { type: 'stackedBarChart'; xField: string; yField: string; numericField: string | null }
   | { type: 'scatterPlot'; xColumn: string; yColumn: string }
   | { type: 'radarChart'; numericColumns: string[]; groupColumn: string | null }
-  | { type: 'boxPlotChart'; numericColumns: string[] };
+  | { type: 'boxPlotChart'; numericColumns: string[] }
+  | { type: 'note'; text: string };
+
+/** Chart configs only (every WidgetConfig except notes). */
+export type ChartConfig = Exclude<WidgetConfig, { type: 'note' }>;
 
 export type ChartData =
   | FrequencyDatum[]         // pie

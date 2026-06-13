@@ -3,6 +3,7 @@ import { makeWidgetName } from '@/charts/chartRegistry';
 
 /** The auto-generated name for a widget config (no user override). */
 export function defaultName(config: WidgetConfig): string {
+  if (config.type === 'note') return 'Note';
   return makeWidgetName(config);
 }
 
