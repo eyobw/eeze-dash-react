@@ -243,6 +243,36 @@ describe('Integration: About Page', () => {
   });
 });
 
+describe('Integration: Dashboard title and description', () => {
+  it('persists the title and description across a remount', async () => {
+    const { container, unmount } = renderDashboard();
+    uploadFile(container);
+
+    await waitFor(() => expect(screen.getByText('Untitled dashboard')).toBeInTheDocument());
+
+    fireEvent.click(screen.getByText('Untitled dashboard'));
+    const titleInput = screen.getByLabelText('Dashboard title');
+    fireEvent.change(titleInput, { target: { value: 'Sales 2026' } });
+    fireEvent.blur(titleInput);
+    await waitFor(() => expect(screen.getByText('Sales 2026')).toBeInTheDocument());
+
+    fireEvent.click(screen.getByText('Add notes…'));
+    const descInput = screen.getByLabelText('Dashboard description');
+    fireEvent.change(descInput, { target: { value: 'Regional sales tracker' } });
+    fireEvent.blur(descInput);
+    await waitFor(() => expect(screen.getByText('Regional sales tracker')).toBeInTheDocument());
+
+    // Remount — restores from sessionStorage
+    unmount();
+    renderDashboard();
+
+    await waitFor(() => {
+      expect(screen.getByText('Sales 2026')).toBeInTheDocument();
+      expect(screen.getByText('Regional sales tracker')).toBeInTheDocument();
+    });
+  });
+});
+
 describe('Integration: Routing', () => {
   it('renders dashboard at /', () => {
     render(

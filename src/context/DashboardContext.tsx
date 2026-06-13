@@ -21,6 +21,8 @@ const initialState: DashboardState = {
   widgets: [],
   layouts: [],
   analysis: null,
+  title: '',
+  description: '',
 };
 
 function reducer(state: DashboardState, action: DashboardAction): DashboardState {
@@ -61,6 +63,10 @@ function reducer(state: DashboardState, action: DashboardAction): DashboardState
       };
     case 'UPDATE_LAYOUTS':
       return { ...state, layouts: action.payload };
+    case 'SET_DASHBOARD_TITLE':
+      return { ...state, title: action.payload };
+    case 'SET_DASHBOARD_DESCRIPTION':
+      return { ...state, description: action.payload };
     case 'RESTORE_DASHBOARD': {
       const analysis = analyzeColumns(action.payload.data);
       return {
@@ -68,6 +74,8 @@ function reducer(state: DashboardState, action: DashboardAction): DashboardState
         widgets: action.payload.widgets,
         layouts: action.payload.layouts,
         analysis,
+        title: action.payload.title,
+        description: action.payload.description,
       };
     }
     case 'CLEAR_ALL':
@@ -87,6 +95,8 @@ interface DashboardContextValue {
   removeWidget: (id: string) => void;
   updateLayouts: (layouts: LayoutItem[]) => void;
   clearDashboard: () => void;
+  setDashboardTitle: (title: string) => void;
+  setDashboardDescription: (description: string) => void;
 }
 
 const DashboardContext = createContext<DashboardContextValue | null>(null);
@@ -98,17 +108,17 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
 
   // Restore session on mount
   useEffect(() => {
-    const { data, widgets, layouts } = restoreSession();
+    const { data, widgets, layouts, title, description } = restoreSession();
     if (data && data.length > 0) {
       dispatch({
         type: 'RESTORE_DASHBOARD',
-        payload: { data, widgets, layouts },
+        payload: { data, widgets, layouts, title, description },
       });
     }
   }, [restoreSession]);
 
   // Auto-save widgets/layouts on change
-  useAutoSave(state.widgets, state.layouts, state.data !== null);
+  useAutoSave(state.title, state.description, state.widgets, state.layouts, state.data !== null);
 
   const loadData = useCallback(
     (data: Record<string, unknown>[]) => {
@@ -149,6 +159,14 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
     dispatch({ type: 'CLEAR_ALL' });
   }, [clearSession]);
 
+  const setDashboardTitle = useCallback((title: string) => {
+    dispatch({ type: 'SET_DASHBOARD_TITLE', payload: title });
+  }, []);
+
+  const setDashboardDescription = useCallback((description: string) => {
+    dispatch({ type: 'SET_DASHBOARD_DESCRIPTION', payload: description });
+  }, []);
+
   return (
     <DashboardContext.Provider
       value={{
@@ -161,6 +179,8 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
         removeWidget,
         updateLayouts,
         clearDashboard,
+        setDashboardTitle,
+        setDashboardDescription,
       }}
     >
       {children}

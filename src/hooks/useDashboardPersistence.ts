@@ -13,8 +13,9 @@ interface PersistenceResult {
     data: Record<string, unknown>[] | null;
     widgets: Widget[];
     layouts: LayoutItem[];
+    title: string;
+    description: string;
   };
-  persistWidgets: (widgets: Widget[], layouts: LayoutItem[]) => void;
   persistData: (data: Record<string, unknown>[]) => void;
   clearSession: () => void;
 }
@@ -27,15 +28,10 @@ export function useDashboardPersistence(): PersistenceResult {
       data,
       widgets: dashboard?.widgets ?? [],
       layouts: dashboard?.layouts ?? [],
+      title: dashboard?.title ?? '',
+      description: dashboard?.description ?? '',
     };
   }, []);
-
-  const persistWidgets = useCallback(
-    (widgets: Widget[], layouts: LayoutItem[]) => {
-      saveDashboard(widgets, layouts);
-    },
-    []
-  );
 
   const persistData = useCallback((data: Record<string, unknown>[]) => {
     saveData(data);
@@ -45,20 +41,22 @@ export function useDashboardPersistence(): PersistenceResult {
     clearAll();
   }, []);
 
-  return { restoreSession, persistWidgets, persistData, clearSession };
+  return { restoreSession, persistData, clearSession };
 }
 
 /**
  * Auto-save effect: call this inside the provider.
  */
 export function useAutoSave(
+  title: string,
+  description: string,
   widgets: Widget[],
   layouts: LayoutItem[],
   hasData: boolean
 ): void {
   useEffect(() => {
     if (hasData) {
-      saveDashboard(widgets, layouts);
+      saveDashboard(title, description, widgets, layouts);
     }
-  }, [widgets, layouts, hasData]);
+  }, [title, description, widgets, layouts, hasData]);
 }

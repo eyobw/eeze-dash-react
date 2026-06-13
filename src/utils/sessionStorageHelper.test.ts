@@ -28,8 +28,10 @@ describe('sessionStorageHelper', () => {
       { id: '1', name: 'Test', config: { type: 'pieChart' as const, column: 'gender' } },
     ];
     const layouts = [{ i: '1', x: 0, y: 0, w: 2, h: 2 }];
-    saveDashboard(widgets, layouts);
+    saveDashboard('My Dashboard', 'Some notes', widgets, layouts);
     const loaded = loadDashboard();
+    expect(loaded?.title).toBe('My Dashboard');
+    expect(loaded?.description).toBe('Some notes');
     expect(loaded?.widgets).toEqual(widgets);
     expect(loaded?.layouts).toEqual(layouts);
   });
@@ -49,7 +51,7 @@ describe('sessionStorageHelper', () => {
 
   it('clears all storage', () => {
     saveData([{ a: 1 }]);
-    saveDashboard([], []);
+    saveDashboard('', '', [], []);
     clearAll();
     expect(loadData()).toBeNull();
     expect(loadDashboard()).toBeNull();

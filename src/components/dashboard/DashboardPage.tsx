@@ -7,10 +7,11 @@ import DashboardGrid from './DashboardGrid';
 import DataTable from '@/components/table/DataTable';
 import ConfigModal from '@/components/modals/ConfigModal';
 import DeleteDashboardModal from '@/components/modals/DeleteDashboardModal';
+import InlineEdit from '@/components/common/InlineEdit';
 import type { ChartType, WidgetConfig } from '@/types';
 
 export default function DashboardPage() {
-  const { state, addWidget, updateWidget, renameWidget, removeWidget, updateLayouts, clearDashboard } = useDashboard();
+  const { state, addWidget, updateWidget, renameWidget, removeWidget, updateLayouts, clearDashboard, setDashboardTitle, setDashboardDescription } = useDashboard();
 
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [activeTab, setActiveTab] = useState<'dashboard' | 'table'>('dashboard');
@@ -60,7 +61,23 @@ export default function DashboardPage() {
       <PageLayout sidebarOpen={sidebarOpen}>
         {activeTab === 'dashboard' && (
           <>
-            <h3 className="text-xl font-semibold mb-2">Dashboard</h3>
+            <InlineEdit
+              value={state.title}
+              onCommit={setDashboardTitle}
+              ariaLabel="Dashboard title"
+              placeholder="Untitled dashboard"
+              displayClassName="text-xl font-semibold mb-1 block cursor-text"
+              inputClassName="text-xl font-semibold mb-1 block w-full border rounded px-1"
+            />
+            <InlineEdit
+              value={state.description}
+              onCommit={setDashboardDescription}
+              ariaLabel="Dashboard description"
+              multiline
+              placeholder="Add notes…"
+              displayClassName="text-sm text-gray-600 mb-3 block cursor-text whitespace-pre-wrap"
+              inputClassName="text-sm text-gray-600 mb-3 block w-full border rounded px-1"
+            />
             <button
               onClick={() => setDeleteOpen(true)}
               className="mb-4 px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"

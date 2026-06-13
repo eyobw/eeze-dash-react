@@ -8,6 +8,8 @@ const KEYS = {
 } as const;
 
 interface StoredDashboard {
+  title: string;
+  description: string;
   widgets: Widget[];
   layouts: LayoutItem[];
 }
@@ -40,8 +42,13 @@ export function loadColumns(): string[] | null {
   }
 }
 
-export function saveDashboard(widgets: Widget[], layouts: LayoutItem[]): void {
-  const payload: StoredDashboard = { widgets, layouts };
+export function saveDashboard(
+  title: string,
+  description: string,
+  widgets: Widget[],
+  layouts: LayoutItem[]
+): void {
+  const payload: StoredDashboard = { title, description, widgets, layouts };
   sessionStorage.setItem(KEYS.dashboard, JSON.stringify(payload));
 }
 
@@ -63,7 +70,12 @@ export function loadDashboard(): StoredDashboard | null {
   const raw = sessionStorage.getItem(KEYS.dashboard);
   if (!raw) return null;
   try {
-    const parsed = JSON.parse(raw) as { widgets?: unknown[]; layouts?: LayoutItem[] };
+    const parsed = JSON.parse(raw) as {
+      title?: unknown;
+      description?: unknown;
+      widgets?: unknown[];
+      layouts?: LayoutItem[];
+    };
     const widgets = (parsed.widgets ?? []).filter((w) => {
       const ok = isValidWidget(w);
       if (!ok) {
@@ -71,7 +83,12 @@ export function loadDashboard(): StoredDashboard | null {
       }
       return ok;
     }) as Widget[];
-    return { widgets, layouts: parsed.layouts ?? [] };
+    return {
+      title: typeof parsed.title === 'string' ? parsed.title : '',
+      description: typeof parsed.description === 'string' ? parsed.description : '',
+      widgets,
+      layouts: parsed.layouts ?? [],
+    };
   } catch {
     return null;
   }

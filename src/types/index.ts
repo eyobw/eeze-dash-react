@@ -101,6 +101,8 @@ export interface DashboardState {
   widgets: Widget[];
   layouts: LayoutItem[];
   analysis: DatasetAnalysis | null;
+  title: string;
+  description: string;
 }
 
 export type DashboardAction =
@@ -110,5 +112,7 @@ export type DashboardAction =
   | { type: 'RENAME_WIDGET'; payload: { id: string; name: string } }
   | { type: 'REMOVE_WIDGET'; payload: string }
   | { type: 'UPDATE_LAYOUTS'; payload: LayoutItem[] }
-  | { type: 'RESTORE_DASHBOARD'; payload: { data: Record<string, unknown>[]; widgets: Widget[]; layouts: LayoutItem[] } }
+  | { type: 'SET_DASHBOARD_TITLE'; payload: string }
+  | { type: 'SET_DASHBOARD_DESCRIPTION'; payload: string }
+  | { type: 'RESTORE_DASHBOARD'; payload: { data: Record<string, unknown>[]; widgets: Widget[]; layouts: LayoutItem[]; title: string; description: string } }
   | { type: 'CLEAR_ALL' };
