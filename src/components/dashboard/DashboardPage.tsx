@@ -18,7 +18,12 @@ export default function DashboardPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
 
-  const editingWidget = state.widgets.find((w) => w.id === editingId) ?? null;
+  const editingWidget = editingId ? state.widgets.find((w) => w.id === editingId) ?? null : null;
+
+  const openAdd = (type: ChartType) => {
+    setEditingId(null);
+    setConfigType(type);
+  };
 
   const openEdit = (id: string) => {
     const widget = state.widgets.find((w) => w.id === id);
@@ -47,7 +52,7 @@ export default function DashboardPage() {
       <Sidebar
         open={sidebarOpen}
         onToggle={() => setSidebarOpen((prev) => !prev)}
-        onOpenChart={setConfigType}
+        onOpenChart={openAdd}
         activeTab={activeTab}
         onTabChange={setActiveTab}
       />

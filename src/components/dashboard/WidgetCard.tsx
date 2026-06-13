@@ -15,6 +15,7 @@ export default function WidgetCard({ widget, onRemove, onEdit }: Props) {
         <h5 className="text-sm font-medium truncate flex-1">{widget.name}</h5>
         <div className="flex items-center gap-2 ml-2">
           <button
+            type="button"
             onClick={() => onEdit(widget.id)}
             className="text-gray-400 hover:text-blue-500 text-sm leading-none"
             title="Edit chart"
@@ -22,6 +23,7 @@ export default function WidgetCard({ widget, onRemove, onEdit }: Props) {
             &#9998;
           </button>
           <button
+            type="button"
             onClick={() => onRemove(widget.id)}
             className="text-gray-400 hover:text-red-500 text-lg leading-none"
             title="Remove chart"
