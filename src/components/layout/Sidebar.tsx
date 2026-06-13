@@ -79,7 +79,7 @@ export default function Sidebar({
         ))}
 
         <li className="h-10">
-          <button onClick={onAddNote} className={btnClass} style={{ width: 250 }}>
+          <button type="button" onClick={onAddNote} className={btnClass} style={{ width: 250 }}>
             Add note
           </button>
         </li>

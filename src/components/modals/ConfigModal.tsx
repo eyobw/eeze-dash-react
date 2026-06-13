@@ -2,14 +2,14 @@ import { useState } from 'react';
 import Modal from './Modal';
 import { useDashboard } from '@/context/DashboardContext';
 import { chartRegistry, isConfigValid, type FieldDescriptor } from '@/charts/chartRegistry';
-import type { ChartType, ChartConfig, WidgetConfig, DatasetAnalysis } from '@/types';
+import type { ChartType, ChartConfig, DatasetAnalysis } from '@/types';
 
 interface Props {
   open: boolean;
   type: ChartType | null;
   initialConfig?: ChartConfig;
   onClose: () => void;
-  onSubmit: (config: WidgetConfig) => void;
+  onSubmit: (config: ChartConfig) => void;
 }
 
 interface Session {

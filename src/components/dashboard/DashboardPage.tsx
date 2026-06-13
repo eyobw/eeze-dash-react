@@ -8,7 +8,7 @@ import DataTable from '@/components/table/DataTable';
 import ConfigModal from '@/components/modals/ConfigModal';
 import DeleteDashboardModal from '@/components/modals/DeleteDashboardModal';
 import InlineEdit from '@/components/common/InlineEdit';
-import type { ChartType, WidgetConfig } from '@/types';
+import type { ChartType, ChartConfig } from '@/types';
 
 export default function DashboardPage() {
   const {
@@ -49,7 +49,7 @@ export default function DashboardPage() {
     setEditingId(null);
   };
 
-  const submitConfig = (config: WidgetConfig) => {
+  const submitConfig = (config: ChartConfig) => {
     if (editingId) updateWidget(editingId, config);
     else addWidget(config);
   };
