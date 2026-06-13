@@ -112,8 +112,8 @@ function ConfigField({ field, analysis, rowCount, config, setField }: FieldProps
     return (
       <div className="mb-4">
         <p className="font-medium mb-1">{field.label}</p>
-        {analysis.lineFilterColumns.map(([col, val], idx) => (
-          <label key={idx} className="flex items-center gap-2 py-1">
+        {analysis.lineFilterColumns.map(([col, val]) => (
+          <label key={`${col}_${String(val)}`} className="flex items-center gap-2 py-1">
             <input
               type="radio"
               name={`filter_${col}`}
@@ -139,7 +139,7 @@ function ConfigField({ field, analysis, rowCount, config, setField }: FieldProps
           onChange={(e) => setField(field.key, Number(e.target.value))}
           className="w-full"
         />
-        <label className="text-sm text-gray-600">{Number(c[field.key] ?? 0)}</label>
+        <span className="text-sm text-gray-600">{Number(c[field.key] ?? 0)}</span>
       </div>
     );
   }

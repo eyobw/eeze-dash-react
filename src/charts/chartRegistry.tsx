@@ -47,7 +47,6 @@ export interface FieldDescriptor {
   label: string;
   kind: FieldKind;
   source?: AnalysisListKey;
-  min?: number;
   excludes?: string;
 }
 
@@ -65,7 +64,7 @@ export interface ChartDef<T extends ChartType> {
 const lineLikeFields: FieldDescriptor[] = [
   { key: 'filter', label: 'Filters', kind: 'filter', source: 'lineFilterColumns' },
   { key: 'xColumn', label: 'X-Axis', kind: 'single', source: 'lineChartXColumns' },
-  { key: 'yColumns', label: 'Y-Axis', kind: 'multi', source: 'numericColumns', min: 1 },
+  { key: 'yColumns', label: 'Y-Axis', kind: 'multi', source: 'numericColumns' },
   { key: 'maxRows', label: 'Rows', kind: 'range' },
 ];
 
@@ -209,7 +208,7 @@ export const chartRegistry: { [T in ChartType]: ChartDef<T> } = {
     transform: (rows, c) => radarChartDataGenerator(rows, c.numericColumns, c.groupColumn),
     Component: ({ data }) => <RadarChartWidget data={data as RadarDatum[]} />,
     fields: [
-      { key: 'numericColumns', label: 'Numeric columns (3+)', kind: 'multi', source: 'numericColumns', min: 3 },
+      { key: 'numericColumns', label: 'Numeric columns (3+)', kind: 'multi', source: 'numericColumns' },
       { key: 'groupColumn', label: 'Group by (optional)', kind: 'optional-single', source: 'barPieColumns' },
     ],
     defaults: () => ({ numericColumns: [], groupColumn: null }),
@@ -222,7 +221,7 @@ export const chartRegistry: { [T in ChartType]: ChartDef<T> } = {
     transform: (rows, c) => boxPlotData(rows, c.numericColumns),
     Component: ({ data }) => <BoxPlotChart data={data as BoxPlotDatum[]} />,
     fields: [
-      { key: 'numericColumns', label: 'Numeric columns', kind: 'multi', source: 'numericColumns', min: 1 },
+      { key: 'numericColumns', label: 'Numeric columns', kind: 'multi', source: 'numericColumns' },
     ],
     defaults: () => ({ numericColumns: [] }),
     validate: (c) => c.numericColumns.length >= 1,
