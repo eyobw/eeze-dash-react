@@ -459,3 +459,32 @@ describe('Integration: Input formats', () => {
     expect(screen.getByText('Customizable-Dash')).toBeInTheDocument();
   });
 });
+
+describe('Integration: Line chart date bucketing', () => {
+  it('reveals Bucket/Measure for a date X and creates a bucketed widget', async () => {
+    const { container } = renderDashboard();
+    const dated = [
+      { when: '2026-01-05', amount: 10 },
+      { when: '2026-02-20', amount: 20 },
+      { when: '2026-03-25', amount: 30 },
+    ];
+    const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
+    fireEvent.change(fileInput, {
+      target: { files: [new File([JSON.stringify(dated)], 'd.json', { type: 'application/json' })] },
+    });
+
+    await waitFor(() => expect(screen.getByText('Line Chart')).toBeInTheDocument());
+    fireEvent.click(screen.getByText('Line Chart'));
+
+    // X defaults to the date column 'when' -> Bucket appears; Measure hidden until a bucket is chosen.
+    await waitFor(() => expect(screen.getByText('Bucket by')).toBeInTheDocument());
+    expect(screen.queryByText('Measure')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByLabelText('Month'));
+    await waitFor(() => expect(screen.getByText('Measure')).toBeInTheDocument());
+
+    // Count is the default measure -> no Y column required -> Draw closes the modal.
+    fireEvent.click(screen.getByText('Draw'));
+    await waitFor(() => expect(screen.queryByText('Bucket by')).not.toBeInTheDocument());
+  });
+});
