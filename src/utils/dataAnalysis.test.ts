@@ -50,6 +50,40 @@ describe('analyzeColumns', () => {
     const result = analyzeColumns(sampleData);
     expect(result.totalRows).toBe(5);
   });
+
+  it('detects an ISO date column, excluding numeric and text columns', () => {
+    const rows = [
+      { id: 1, created: '2026-01-15', amount: 10, label: 'a' },
+      { id: 2, created: '2026-02-20', amount: 20, label: 'b' },
+      { id: 3, created: '2026-03-25', amount: 30, label: 'c' },
+    ];
+    const result = analyzeColumns(rows);
+    expect(result.dateColumns).toContain('created');
+    expect(result.dateColumns).not.toContain('amount');
+    expect(result.dateColumns).not.toContain('label');
+    expect(result.dateColumns).not.toContain('id');
+  });
+
+  it('qualifies a column at the 90% threshold but not below it', () => {
+    const mostlyDates = Array.from({ length: 10 }, (_, i) => ({
+      d: i === 0 ? 'nope' : `2026-01-${String(i + 1).padStart(2, '0')}`,
+    }));
+    expect(analyzeColumns(mostlyDates).dateColumns).toContain('d');
+
+    const mostlyText = Array.from({ length: 10 }, (_, i) => ({
+      d: i < 9 ? 'nope' : '2026-01-01',
+    }));
+    expect(analyzeColumns(mostlyText).dateColumns).not.toContain('d');
+  });
+
+  it('returns an empty dateColumns array for empty data', () => {
+    expect(analyzeColumns([]).dateColumns).toEqual([]);
+  });
+
+  it('does not flag a column whose values are all empty', () => {
+    const rows = [{ d: '' }, { d: '   ' }, { d: null }];
+    expect(analyzeColumns(rows).dateColumns).not.toContain('d');
+  });
 });
 
 describe('findRow', () => {
