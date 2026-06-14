@@ -10,7 +10,9 @@ function setup(overrides = {}) {
     onExportPng: vi.fn(),
     onExportPdf: vi.fn(),
     onClear: vi.fn(),
+    onShare: vi.fn(),
     error: null,
+    shareNotice: null,
     ...overrides,
   };
   render(<DashboardToolbar {...props} />);
@@ -51,5 +53,16 @@ describe('DashboardToolbar', () => {
     fireEvent.click(screen.getByText('Export PDF'));
     expect(props.onExportPng).toHaveBeenCalledTimes(1);
     expect(props.onExportPdf).toHaveBeenCalledTimes(1);
+  });
+
+  it('calls onShare when Share link is clicked', () => {
+    const props = setup();
+    fireEvent.click(screen.getByText('Share link'));
+    expect(props.onShare).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows the share notice when provided', () => {
+    setup({ shareNotice: 'Link copied.' });
+    expect(screen.getByText('Link copied.')).toBeInTheDocument();
   });
 });

@@ -7,7 +7,9 @@ interface Props {
   onExportPng: () => void;
   onExportPdf: () => void;
   onClear: () => void;
+  onShare: () => void;
   error: string | null;
+  shareNotice: string | null;
 }
 
 const btn = 'px-3 py-1.5 text-sm bg-blue-600 text-white rounded hover:bg-blue-700';
@@ -19,7 +21,9 @@ export default function DashboardToolbar({
   onExportPng,
   onExportPdf,
   onClear,
+  onShare,
   error,
+  shareNotice,
 }: Props) {
   const dashboardRef = useRef<HTMLInputElement>(null);
   const dataRef = useRef<HTMLInputElement>(null);
@@ -40,6 +44,9 @@ export default function DashboardToolbar({
       </button>
       <button type="button" onClick={onExportPdf} className={btn}>
         Export PDF
+      </button>
+      <button type="button" onClick={onShare} className={btn}>
+        Share link
       </button>
       <button type="button" onClick={onClear} className={btn}>
         Clear Dashboard
@@ -69,6 +76,7 @@ export default function DashboardToolbar({
         }}
       />
       {error && <span className="text-sm text-red-600">{error}</span>}
+      {shareNotice && <span className="text-sm text-green-700">{shareNotice}</span>}
     </div>
   );
 }

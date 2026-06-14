@@ -11,6 +11,7 @@ import ConfigModal from '@/components/modals/ConfigModal';
 import DeleteDashboardModal from '@/components/modals/DeleteDashboardModal';
 import InlineEdit from '@/components/common/InlineEdit';
 import { serializeDashboard, parseDashboardFile, dashboardSlug } from '@/utils/dashboardFile';
+import { encodeDashboard, MAX_SHARE_PAYLOAD } from '@/utils/shareLink';
 import { applyDateRangeFilter } from '@/utils/dataAnalysis';
 import { parseDataFile } from '@/utils/parseDataFile';
 import { downloadText } from '@/utils/download';
@@ -39,6 +40,7 @@ export default function DashboardPage() {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [shareNotice, setShareNotice] = useState<string | null>(null);
   const exportRef = useRef<HTMLDivElement>(null);
 
   const editingWidget = editingId ? state.widgets.find((w) => w.id === editingId) ?? null : null;
@@ -104,6 +106,24 @@ export default function DashboardPage() {
     reader.readAsText(file);
   };
 
+  const handleShare = async () => {
+    const payload = await encodeDashboard(state);
+    if (payload.length > MAX_SHARE_PAYLOAD) {
+      setShareNotice(null);
+      setError('This dashboard is too large to share by link — use Export JSON instead.');
+      return;
+    }
+    const url = `${location.origin}${location.pathname}#d=${payload}`;
+    setError(null);
+    try {
+      await navigator.clipboard.writeText(url);
+      setShareNotice('Link copied. Anyone with the link can view this dashboard’s data.');
+    } catch {
+      location.hash = `d=${payload}`;
+      setShareNotice('Share the link in your address bar — it contains this dashboard’s data.');
+    }
+  };
+
   const handleImportData = (file: File) => {
     const reader = new FileReader();
     reader.onload = () => {
@@ -149,7 +169,9 @@ export default function DashboardPage() {
               onExportPng={handleExportPng}
               onExportPdf={handleExportPdf}
               onClear={() => setDeleteOpen(true)}
+              onShare={() => void handleShare()}
               error={error}
+              shareNotice={shareNotice}
             />
             <div ref={exportRef} className="bg-white">
               <InlineEdit
