@@ -18,6 +18,7 @@ import {
   wrapData,
   nestMultiBarGraphData,
   lineChartDataGenerator,
+  lineSeriesByDate,
   radarChartDataGenerator,
   scatterPlotDataGenerator,
   applyFilter,
@@ -25,6 +26,7 @@ import {
   histogramData,
   bubbleData,
 } from '@/utils/dataAnalysis';
+import { isDateColumn } from '@/utils/dateParsing';
 import DiscreteBarChart from '@/components/charts/DiscreteBarChart';
 import PieChartWidget from '@/components/charts/PieChartWidget';
 import MultiBarChart from '@/components/charts/MultiBarChart';
@@ -81,6 +83,9 @@ function lineLikeTransform(
   config: { xColumn: string; yColumns: string[]; filter: Record<string, unknown>; maxRows: number }
 ): LineSeries[] {
   const filtered = applyFilter(rows, config.filter);
+  if (isDateColumn(filtered.map((r) => r[config.xColumn]))) {
+    return lineSeriesByDate(filtered, config.xColumn, config.yColumns, config.maxRows);
+  }
   const sliced =
     filtered.length > config.maxRows ? filtered.slice(0, config.maxRows) : filtered;
   return lineChartDataGenerator(sliced, config.xColumn, config.yColumns);

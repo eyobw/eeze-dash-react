@@ -103,6 +103,31 @@ describe('deriveChartData (golden — matches old baked output)', () => {
     ]);
   });
 
+  it('line chart sorts a date X column chronologically with numeric timestamps', () => {
+    const dated = [
+      { when: '2026-03-01', v: 3 },
+      { when: '2026-01-01', v: 1 },
+      { when: '2026-02-01', v: 2 },
+    ];
+    const data = deriveChartData(dated, {
+      type: 'lineChart',
+      xColumn: 'when',
+      yColumns: ['v'],
+      filter: {},
+      maxRows: 10,
+    });
+    expect(data).toEqual([
+      {
+        key: 'v',
+        values: [
+          { x: Date.UTC(2026, 0, 1), y: 1 },
+          { x: Date.UTC(2026, 1, 1), y: 2 },
+          { x: Date.UTC(2026, 2, 1), y: 3 },
+        ],
+      },
+    ]);
+  });
+
   it('multi bar equals nestMultiBarGraphData output', () => {
     const data = deriveChartData(sampleData, {
       type: 'multiBarChart',

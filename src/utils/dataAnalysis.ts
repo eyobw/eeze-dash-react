@@ -1,5 +1,5 @@
 import type { DatasetAnalysis, FrequencyDatum, MultiBarSeries, LineSeries, BoxPlotQuartiles, BoxPlotDatum, ScatterDatum, BubbleDatum, RadarDatum } from '@/types';
-import { isDateColumn } from '@/utils/dateParsing';
+import { isDateColumn, parseDateColumn } from '@/utils/dateParsing';
 
 /**
  * Analyze columns of a dataset to determine which columns are suitable
@@ -137,9 +137,32 @@ export function lineChartDataGenerator(
   return yColumns.map((col) => ({
     key: col,
     values: data.map((row) => ({
-      x: row[xColumn],
+      x: String(row[xColumn]),
       y: Number(row[col]) || 0,
     })),
+  }));
+}
+
+/**
+ * Build line series from a date X column: parse to timestamps, drop rows whose
+ * X doesn't parse, sort ascending, slice to the earliest `maxRows`, and emit a
+ * numeric (epoch-ms) x so the chart can render a time-scaled axis.
+ */
+export function lineSeriesByDate(
+  data: Record<string, unknown>[],
+  xColumn: string,
+  yColumns: string[],
+  maxRows: number
+): LineSeries[] {
+  const timestamps = parseDateColumn(data.map((row) => row[xColumn]));
+  const points = data
+    .map((row, i) => ({ t: timestamps[i], row }))
+    .filter((p): p is { t: number; row: Record<string, unknown> } => p.t !== null)
+    .sort((a, b) => a.t - b.t)
+    .slice(0, maxRows);
+  return yColumns.map((col) => ({
+    key: col,
+    values: points.map((p) => ({ x: p.t, y: Number(p.row[col]) || 0 })),
   }));
 }
 

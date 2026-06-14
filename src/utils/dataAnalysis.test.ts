@@ -5,6 +5,7 @@ import {
   wrapData,
   nestMultiBarGraphData,
   lineChartDataGenerator,
+  lineSeriesByDate,
   getQuartiles,
   applyFilter,
   boxPlotData,
@@ -142,6 +143,42 @@ describe('lineChartDataGenerator', () => {
     expect(result[0].key).toBe('age');
     expect(result[0].values.length).toBe(5);
     expect(result[0].values[0]).toEqual({ x: 'Alice', y: 30 });
+  });
+
+  it('stringifies a numeric x column', () => {
+    const result = lineChartDataGenerator([{ year: 2020, v: 5 }], 'year', ['v']);
+    expect(result[0].values[0]).toEqual({ x: '2020', y: 5 });
+  });
+});
+
+describe('lineSeriesByDate', () => {
+  const rows = [
+    { d: '2026-03-01', v: 3, w: 30 },
+    { d: '2026-01-01', v: 1, w: 10 },
+    { d: 'nope', v: 99, w: 990 },
+    { d: '2026-02-01', v: 2, w: 20 },
+  ];
+
+  it('sorts ascending by date, drops unparseable rows, and uses numeric x', () => {
+    const result = lineSeriesByDate(rows, 'd', ['v'], 100);
+    expect(result[0].key).toBe('v');
+    expect(result[0].values).toEqual([
+      { x: Date.UTC(2026, 0, 1), y: 1 },
+      { x: Date.UTC(2026, 1, 1), y: 2 },
+      { x: Date.UTC(2026, 2, 1), y: 3 },
+    ]);
+  });
+
+  it('slices to the earliest maxRows after sorting', () => {
+    const result = lineSeriesByDate(rows, 'd', ['v'], 2);
+    expect(result[0].values).toEqual([
+      { x: Date.UTC(2026, 0, 1), y: 1 },
+      { x: Date.UTC(2026, 1, 1), y: 2 },
+    ]);
+  });
+
+  it('returns one series per y column', () => {
+    expect(lineSeriesByDate(rows, 'd', ['v', 'w'], 100).length).toBe(2);
   });
 });
 

@@ -54,15 +54,16 @@ export function toRechartsMultiBar(
  */
 export function toRechartsLine(
   series: LineSeries[]
-): { x: string; [key: string]: string | number }[] {
+): { x: string | number; [key: string]: string | number }[] {
   if (series.length === 0) return [];
 
   const length = series[0].values.length;
-  const result: { x: string; [key: string]: string | number }[] = [];
+  const result: { x: string | number; [key: string]: string | number }[] = [];
 
   for (let i = 0; i < length; i++) {
-    const row: { x: string; [key: string]: string | number } = {
-      x: String(series[0].values[i].x),
+    const xValue = series[0].values[i].x;
+    const row: { x: string | number; [key: string]: string | number } = {
+      x: typeof xValue === 'number' ? xValue : String(xValue),
     };
     for (const s of series) {
       row[s.key] = s.values[i]?.y ?? 0;
@@ -113,7 +114,7 @@ export function toRechartsBoxPlot(data: BoxPlotDatum[]): RechartsBoxPlotEntry[] 
  */
 export function toRechartsArea(
   series: LineSeries[]
-): { x: string; [key: string]: string | number }[] {
+): { x: string | number; [key: string]: string | number }[] {
   return toRechartsLine(series);
 }
 
