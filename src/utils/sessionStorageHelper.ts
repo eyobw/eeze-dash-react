@@ -67,18 +67,17 @@ function isValidWidget(value: unknown): value is Widget {
 }
 
 export function normalizeWidgets(raw: unknown[]): Widget[] {
-  const valid = raw.filter((w) => {
-    const ok = isValidWidget(w);
-    if (!ok) {
+  return raw
+    .filter((w): w is Widget => {
+      if (isValidWidget(w)) return true;
       console.warn('Dropping incompatible stored widget', w);
-    }
-    return ok;
-  }) as Widget[];
-  return valid.map((w) =>
-    w.config.type === 'note' && typeof (w.config as { text?: unknown }).text !== 'string'
-      ? { ...w, config: { type: 'note' as const, text: '' } }
-      : w
-  );
+      return false;
+    })
+    .map((w) =>
+      w.config.type === 'note' && typeof (w.config as { text?: unknown }).text !== 'string'
+        ? { ...w, config: { type: 'note' as const, text: '' } }
+        : w
+    );
 }
 
 export function loadDashboard(): StoredDashboard | null {
