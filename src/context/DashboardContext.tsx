@@ -207,10 +207,11 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
         if (cancelled) return;
         if (payload) {
           importDashboard(payload);
-          history.replaceState(null, '', window.location.pathname + window.location.search);
         } else {
           restoreFromSession();
         }
+        // Clear the (good or bad) #d= link so a reload doesn't re-apply it.
+        history.replaceState(null, '', window.location.pathname + window.location.search);
       });
     } else {
       restoreFromSession();

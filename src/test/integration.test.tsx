@@ -543,6 +543,16 @@ describe('Integration: Shareable link', () => {
     expect(window.location.hash).toBe('');
   });
 
+  it('clears an invalid #d= link and falls back to the upload prompt', async () => {
+    window.location.hash = 'd=not-a-valid-payload';
+
+    renderDashboard();
+
+    // Bad link -> no shared dashboard; empty session -> the upload prompt stays.
+    await waitFor(() => expect(window.location.hash).toBe(''));
+    expect(screen.getByText('Choose File')).toBeInTheDocument();
+  });
+
   it('copies a share link to the clipboard from the toolbar', async () => {
     const writeText = vi.fn().mockResolvedValue(undefined);
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });

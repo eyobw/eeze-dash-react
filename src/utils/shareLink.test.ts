@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { encodeDashboard, decodeDashboard, MAX_SHARE_PAYLOAD } from './shareLink';
 import type { DashboardState } from '@/types';
 
@@ -36,5 +36,16 @@ describe('shareLink', () => {
   it('keeps a small dashboard well under the size cap', async () => {
     const payload = await encodeDashboard(state);
     expect(payload.length).toBeLessThan(MAX_SHARE_PAYLOAD);
+  });
+
+  it('falls back to the raw scheme when CompressionStream is unavailable', async () => {
+    vi.stubGlobal('CompressionStream', undefined);
+    try {
+      const payload = await encodeDashboard(state);
+      expect(payload[0]).toBe('0'); // raw scheme, not gzip
+      expect((await decodeDashboard(payload))?.title).toBe('Shared Dash');
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
