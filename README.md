@@ -25,7 +25,7 @@ eeze-Dash is a client-side dashboard builder. Drop in a JSON, CSV, TSV, or NDJSO
 
 **Dashboard** — drag-and-resize widget grid, free-text note widgets, an editable dashboard title and description, and a sortable/searchable/paginated data table.
 
-**Export & import** — export the dashboard as **JSON**, **PNG**, or **PDF**; re-import a saved JSON layout, or load a different dataset at any time. Your work is kept in the browser session across reloads.
+**Export, import & share** — export the dashboard as **JSON**, **PNG**, or **PDF**; re-import a saved JSON layout, or load a different dataset at any time. **Share a link** that encodes the whole dashboard into the URL fragment — no upload, no server; the recipient's browser reconstructs it. Your work is kept in the browser session across reloads.
 
 ## Quick start
 
@@ -67,7 +67,7 @@ Charts are driven by a single registry (`src/charts/chartRegistry.tsx`): each ch
 
 Intentionally out of scope today (contributions welcome):
 
-- Shareable links / embedding (a privacy-preserving, in-URL approach is scoped in `docs/shareable-link-mvp.md`).
+- Embedding / read-only "view" links (shareable links already exist — see Export, import & share).
 - Saving multiple named dashboards.
 - Live data connectors and Excel (`.xlsx`) input.
 

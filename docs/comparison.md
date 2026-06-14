@@ -16,7 +16,7 @@ A one-page positioning sheet. The honest summary: eeze-Dash sits between the two
 | Input formats | CSV, JSON, TSV, NDJSON | CSV/TSV, paste, JSON | CSV/Excel, paste, Google Sheets, live links |
 | Time-series | Date detection, time axis, day/month/year bucketing, range filter | Limited | Strong (time charts) |
 | Drag-and-resize layout | Yes | No (single canvas) | No (per-chart) |
-| Share / embed | Export PNG/PDF/JSON (links on roadmap) | Export SVG/PNG (no hosted sharing) | Shareable links + embeds (core strength) |
+| Share / embed | Export PNG/PDF/JSON + in-URL share links (no server); embeds on roadmap | Export SVG/PNG (no hosted sharing) | Shareable links + embeds (core strength) |
 | Collaboration / teams | No | No | Yes (paid) |
 | Best at | A quick private dashboard from a file | One bespoke, unusual chart as vector art | Publishing polished charts/maps for the web |
 
@@ -35,7 +35,7 @@ Lead with the two things neither free/local competitor pairs together:
 
 ## Honest gaps to close (and the order that matters)
 
-1. **Sharing/persistence** — the biggest retention gap vs Datawrapper. A privacy-preserving, in-URL shareable link (no server) is the highest-leverage next step — scoped in `docs/shareable-link-mvp.md`.
+1. **Embedding** — eeze-Dash now has privacy-preserving in-URL share links (no server), but no hosted embed (`<iframe>`-able view) like Datawrapper. That's the next sharing gap to close.
 2. **Multiple saved dashboards** — today it's one session at a time.
 3. **Connectors / larger data** — Datawrapper's Google-Sheets/live-link convenience; out of scope for a local-first tool unless added as an optional layer.
 

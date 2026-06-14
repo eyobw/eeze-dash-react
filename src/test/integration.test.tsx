@@ -47,7 +47,7 @@ beforeEach(() => {
 describe('Integration: Upload Flow', () => {
   it('shows upload prompt initially', () => {
     renderDashboard();
-    expect(screen.getByText('Customizable-Dash')).toBeInTheDocument();
+    expect(screen.getByText('eeze-Dash')).toBeInTheDocument();
     expect(screen.getByText(/Upload your data in JSON, CSV, TSV, or NDJSON format/)).toBeInTheDocument();
   });
 
@@ -246,7 +246,7 @@ describe('Integration: Delete Dashboard', () => {
 
     await waitFor(() => {
       // Should return to upload prompt
-      expect(screen.getByText('Customizable-Dash')).toBeInTheDocument();
+      expect(screen.getByText('eeze-Dash')).toBeInTheDocument();
     });
   });
 });
@@ -305,7 +305,7 @@ describe('Integration: Routing', () => {
         </DashboardProvider>
       </MemoryRouter>
     );
-    expect(screen.getByText('Customizable-Dash')).toBeInTheDocument();
+    expect(screen.getByText('eeze-Dash')).toBeInTheDocument();
   });
 
   it('renders about page at /about', () => {
@@ -456,7 +456,7 @@ describe('Integration: Input formats', () => {
     await waitFor(() => {
       expect(screen.getByText('Unsupported file type: .txt')).toBeInTheDocument();
     });
-    expect(screen.getByText('Customizable-Dash')).toBeInTheDocument();
+    expect(screen.getByText('eeze-Dash')).toBeInTheDocument();
   });
 });
 

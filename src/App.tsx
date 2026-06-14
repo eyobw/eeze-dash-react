@@ -6,7 +6,7 @@ import AboutPage from '@/components/about/AboutPage';
 
 export default function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename={import.meta.env.BASE_URL}>
       <DashboardProvider>
         <Navbar />
         <Routes>
