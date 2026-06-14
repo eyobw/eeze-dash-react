@@ -80,17 +80,6 @@ export default function AboutPage() {
             <p className="text-sm">I am Eyob, Web developer, and I live in Finland.</p>
           </div>
 
-          <div className="mb-4">
-            <h4 className="font-bold mb-2">My works</h4>
-            <ul className="list-none text-sm">
-              <li>
-                <a href="https://etmdb.com" className="text-blue-600 hover:underline">
-                  EtMDB
-                </a>
-              </li>
-            </ul>
-          </div>
-
           <div>
             <h4 className="font-bold mb-2">Links</h4>
             <ul className="list-none text-sm space-y-1">
