@@ -1,9 +1,11 @@
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { DashboardProvider } from '@/context/DashboardContext';
 import DashboardPage from '@/components/dashboard/DashboardPage';
 import AboutPage from '@/components/about/AboutPage';
+import { encodeDashboard } from '@/utils/shareLink';
+import type { DashboardState } from '@/types';
 
 const sampleData = [
   { name: 'Alice', age: 30, city: 'Helsinki', salary: 55000, department: 'Engineering', gender: 'F', years_exp: 5 },
@@ -515,5 +517,43 @@ describe('Integration: Global date-range filter', () => {
 
     fireEvent.click(screen.getByText('Clear dates'));
     await waitFor(() => expect(screen.getByText('Alpha')).toBeInTheDocument());
+  });
+});
+
+describe('Integration: Shareable link', () => {
+  afterEach(() => {
+    window.location.hash = '';
+  });
+
+  it('restores a dashboard from a #d= link and clears the hash', async () => {
+    const shared: DashboardState = {
+      data: [{ a: 1 }, { a: 2 }],
+      widgets: [],
+      layouts: [],
+      analysis: null,
+      title: 'Shared Dash',
+      description: '',
+      dateFilter: null,
+    };
+    window.location.hash = `d=${await encodeDashboard(shared)}`;
+
+    renderDashboard();
+
+    await waitFor(() => expect(screen.getByText('Shared Dash')).toBeInTheDocument());
+    expect(window.location.hash).toBe('');
+  });
+
+  it('copies a share link to the clipboard from the toolbar', async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
+
+    const { container } = renderDashboard();
+    uploadFile(container);
+
+    await waitFor(() => expect(screen.getByText('Share link')).toBeInTheDocument());
+    fireEvent.click(screen.getByText('Share link'));
+
+    await waitFor(() => expect(writeText).toHaveBeenCalledTimes(1));
+    expect(writeText.mock.calls[0][0]).toContain('#d=');
   });
 });
