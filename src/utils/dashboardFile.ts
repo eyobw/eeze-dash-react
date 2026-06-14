@@ -1,4 +1,4 @@
-import type { DashboardState, DashboardRestorePayload, Widget, LayoutItem } from '@/types';
+import type { DashboardState, DashboardRestorePayload, Widget, LayoutItem, DateFilter } from '@/types';
 import { normalizeWidgets } from '@/utils/sessionStorageHelper';
 
 interface DashboardFile {
@@ -8,6 +8,13 @@ interface DashboardFile {
   widgets: Widget[];
   layouts: LayoutItem[];
   data: Record<string, unknown>[];
+  dateFilter?: DateFilter | null;
+}
+
+function isDateFilter(v: unknown): v is DateFilter {
+  if (typeof v !== 'object' || v === null) return false;
+  const f = v as Record<string, unknown>;
+  return typeof f.column === 'string' && typeof f.start === 'string' && typeof f.end === 'string';
 }
 
 /** Serialize the dashboard to a versioned JSON string. */
@@ -19,6 +26,7 @@ export function serializeDashboard(state: DashboardState): string {
     widgets: state.widgets,
     layouts: state.layouts,
     data: state.data ?? [],
+    dateFilter: state.dateFilter,
   };
   return JSON.stringify(file, null, 2);
 }
@@ -51,6 +59,7 @@ export function parseDashboardFile(
       layouts: p.layouts as LayoutItem[],
       title: typeof p.title === 'string' ? p.title : '',
       description: typeof p.description === 'string' ? p.description : '',
+      dateFilter: isDateFilter(p.dateFilter) ? p.dateFilter : null,
     },
   };
 }

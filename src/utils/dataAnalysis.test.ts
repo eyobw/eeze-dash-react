@@ -12,6 +12,7 @@ import {
   histogramData,
   bubbleData,
   bucketedDateSeries,
+  applyDateRangeFilter,
 } from './dataAnalysis';
 
 const sampleData = [
@@ -370,5 +371,43 @@ describe('bucketedDateSeries', () => {
       { x: Date.UTC(2026, 0, 1), y: 200 }, // (100 + 300) / 2
       { x: Date.UTC(2026, 1, 1), y: 200 },
     ]);
+  });
+});
+
+describe('applyDateRangeFilter', () => {
+  const rows = [
+    { d: '2026-01-01', v: 1 },
+    { d: '2026-03-15', v: 2 },
+    { d: '2026-06-30', v: 3 },
+    { d: 'nope', v: 4 },
+  ];
+
+  it('is a no-op for null, no column, or no bounds', () => {
+    expect(applyDateRangeFilter(rows, null)).toBe(rows);
+    expect(applyDateRangeFilter(rows, { column: 'd', start: '', end: '' })).toBe(rows);
+    expect(applyDateRangeFilter(rows, { column: '', start: '2026-01-01', end: '2026-12-31' })).toBe(rows);
+  });
+
+  it('keeps rows within an inclusive window and drops unparseable rows', () => {
+    const r = applyDateRangeFilter(rows, { column: 'd', start: '2026-02-01', end: '2026-06-30' });
+    expect(r.map((x) => x.v)).toEqual([2, 3]); // Jan 1 out; Mar 15 + Jun 30 (end-day inclusive); 'nope' dropped
+  });
+
+  it('supports one-sided bounds', () => {
+    expect(applyDateRangeFilter(rows, { column: 'd', start: '2026-04-01', end: '' }).map((x) => x.v)).toEqual([3]);
+    expect(applyDateRangeFilter(rows, { column: 'd', start: '', end: '2026-02-01' }).map((x) => x.v)).toEqual([1]);
+  });
+
+  it('includes a datetime row late on the end day', () => {
+    const dt = [{ d: '2026-06-30T23:30:00Z', v: 9 }];
+    expect(applyDateRangeFilter(dt, { column: 'd', start: '', end: '2026-06-30' }).map((x) => x.v)).toEqual([9]);
+  });
+
+  it('returns empty when start is after end', () => {
+    expect(applyDateRangeFilter(rows, { column: 'd', start: '2026-12-01', end: '2026-01-01' })).toEqual([]);
+  });
+
+  it('is a no-op when the column is absent from the data (no empty-everything)', () => {
+    expect(applyDateRangeFilter(rows, { column: 'missing', start: '2026-01-01', end: '2026-12-31' })).toBe(rows);
   });
 });

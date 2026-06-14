@@ -9,6 +9,7 @@ const state: DashboardState = {
   analysis: null,
   title: 'Sales',
   description: 'notes',
+  dateFilter: null,
 };
 
 describe('serializeDashboard', () => {
@@ -21,6 +22,7 @@ describe('serializeDashboard', () => {
       widgets: state.widgets,
       layouts: state.layouts,
       data: state.data,
+      dateFilter: null,
     });
   });
 
@@ -85,4 +87,33 @@ describe('dashboardSlug', () => {
   it('falls back to "dashboard" for an empty/blank title', () => {
     expect(dashboardSlug('   ')).toBe('dashboard');
   });
+});
+
+it('round-trips a dateFilter through serialize/parse', () => {
+  const state = {
+    data: [{ d: '2026-01-01' }],
+    widgets: [],
+    layouts: [],
+    analysis: null,
+    title: 'T',
+    description: '',
+    dateFilter: { column: 'd', start: '2026-01-01', end: '2026-06-30' },
+  };
+  const parsed = parseDashboardFile(serializeDashboard(state as never));
+  expect(parsed.ok).toBe(true);
+  if (parsed.ok) {
+    expect(parsed.payload.dateFilter).toEqual({ column: 'd', start: '2026-01-01', end: '2026-06-30' });
+  }
+});
+
+it('defaults dateFilter to null for a file without one, and for a malformed one', () => {
+  const noFilter = parseDashboardFile(
+    JSON.stringify({ version: 1, title: '', description: '', widgets: [], layouts: [], data: [] })
+  );
+  expect(noFilter.ok && noFilter.payload.dateFilter).toBeNull();
+
+  const bad = parseDashboardFile(
+    JSON.stringify({ version: 1, title: '', description: '', widgets: [], layouts: [], data: [], dateFilter: 42 })
+  );
+  expect(bad.ok && bad.payload.dateFilter).toBeNull();
 });

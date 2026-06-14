@@ -1,15 +1,17 @@
-import { useState, useRef } from 'react';
+import { useState, useRef, useMemo } from 'react';
 import { useDashboard } from '@/context/DashboardContext';
 import Sidebar from '@/components/layout/Sidebar';
 import PageLayout from '@/components/layout/PageLayout';
 import FileUploadPrompt from './FileUploadPrompt';
 import DashboardGrid from './DashboardGrid';
 import DashboardToolbar from './DashboardToolbar';
+import DateRangeControl from './DateRangeControl';
 import DataTable from '@/components/table/DataTable';
 import ConfigModal from '@/components/modals/ConfigModal';
 import DeleteDashboardModal from '@/components/modals/DeleteDashboardModal';
 import InlineEdit from '@/components/common/InlineEdit';
 import { serializeDashboard, parseDashboardFile, dashboardSlug } from '@/utils/dashboardFile';
+import { applyDateRangeFilter } from '@/utils/dataAnalysis';
 import { parseDataFile } from '@/utils/parseDataFile';
 import { downloadText } from '@/utils/download';
 import { exportPng, exportPdf } from '@/utils/exportImage';
@@ -28,6 +30,7 @@ export default function DashboardPage() {
     setDashboardTitle,
     setDashboardDescription,
     importDashboard,
+    setDateFilter,
   } = useDashboard();
 
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -39,6 +42,11 @@ export default function DashboardPage() {
   const exportRef = useRef<HTMLDivElement>(null);
 
   const editingWidget = editingId ? state.widgets.find((w) => w.id === editingId) ?? null : null;
+
+  const tableData = useMemo(
+    () => applyDateRangeFilter(state.data ?? [], state.dateFilter),
+    [state.data, state.dateFilter]
+  );
 
   const openAdd = (type: ChartType) => {
     setEditingId(null);
@@ -127,6 +135,11 @@ export default function DashboardPage() {
       />
 
       <PageLayout sidebarOpen={sidebarOpen}>
+        <DateRangeControl
+          dateColumns={state.analysis.dateColumns}
+          dateFilter={state.dateFilter}
+          onChange={setDateFilter}
+        />
         {activeTab === 'dashboard' && (
           <>
             <DashboardToolbar
@@ -170,7 +183,7 @@ export default function DashboardPage() {
         )}
 
         {activeTab === 'table' && (
-          <DataTable columns={state.analysis.columns} data={state.data} />
+          <DataTable columns={state.analysis.columns} data={tableData} />
         )}
       </PageLayout>
 

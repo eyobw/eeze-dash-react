@@ -1,4 +1,4 @@
-import type { Widget, LayoutItem } from '@/types';
+import type { Widget, LayoutItem, DateFilter } from '@/types';
 import { CHART_TYPES } from '@/types';
 
 const KEYS = {
@@ -12,6 +12,7 @@ interface StoredDashboard {
   description: string;
   widgets: Widget[];
   layouts: LayoutItem[];
+  dateFilter?: DateFilter | null;
 }
 
 export function saveData(data: Record<string, unknown>[]): void {
@@ -46,9 +47,16 @@ export function saveDashboard(
   title: string,
   description: string,
   widgets: Widget[],
-  layouts: LayoutItem[]
+  layouts: LayoutItem[],
+  dateFilter?: DateFilter | null
 ): void {
-  const payload: StoredDashboard = { title, description, widgets, layouts };
+  const payload: StoredDashboard = {
+    title,
+    description,
+    widgets,
+    layouts,
+    dateFilter: dateFilter ?? null,
+  };
   sessionStorage.setItem(KEYS.dashboard, JSON.stringify(payload));
 }
 
@@ -89,6 +97,7 @@ export function loadDashboard(): StoredDashboard | null {
       description?: unknown;
       widgets?: unknown[];
       layouts?: LayoutItem[];
+      dateFilter?: unknown;
     };
     const widgets = normalizeWidgets(parsed.widgets ?? []);
     return {
@@ -96,6 +105,10 @@ export function loadDashboard(): StoredDashboard | null {
       description: typeof parsed.description === 'string' ? parsed.description : '',
       widgets,
       layouts: parsed.layouts ?? [],
+      dateFilter:
+        parsed.dateFilter && typeof parsed.dateFilter === 'object'
+          ? (parsed.dateFilter as DateFilter)
+          : null,
     };
   } catch {
     return null;

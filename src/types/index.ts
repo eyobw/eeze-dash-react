@@ -109,6 +109,12 @@ export interface LayoutItem {
   h: number;
 }
 
+export interface DateFilter {
+  column: string;
+  start: string; // 'YYYY-MM-DD' or '' (unbounded)
+  end: string;   // 'YYYY-MM-DD' or '' (unbounded)
+}
+
 export interface DatasetAnalysis {
   columns: string[];
   numericColumns: string[];
@@ -126,6 +132,7 @@ export interface DashboardState {
   analysis: DatasetAnalysis | null;
   title: string;
   description: string;
+  dateFilter: DateFilter | null;
 }
 
 export interface DashboardRestorePayload {
@@ -134,6 +141,7 @@ export interface DashboardRestorePayload {
   layouts: LayoutItem[];
   title: string;
   description: string;
+  dateFilter?: DateFilter | null;
 }
 
 export type DashboardAction =
@@ -146,4 +154,5 @@ export type DashboardAction =
   | { type: 'SET_DASHBOARD_TITLE'; payload: string }
   | { type: 'SET_DASHBOARD_DESCRIPTION'; payload: string }
   | { type: 'RESTORE_DASHBOARD'; payload: DashboardRestorePayload }
+  | { type: 'SET_DATE_FILTER'; payload: DateFilter | null }
   | { type: 'CLEAR_ALL' };

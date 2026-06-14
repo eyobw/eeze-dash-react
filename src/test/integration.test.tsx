@@ -488,3 +488,34 @@ describe('Integration: Line chart date bucketing', () => {
     await waitFor(() => expect(screen.queryByText('Bucket by')).not.toBeInTheDocument());
   });
 });
+
+describe('Integration: Global date-range filter', () => {
+  it('filters the table to the chosen window and Clear restores it', async () => {
+    const { container } = renderDashboard();
+    const dated = [
+      { when: '2026-01-01', name: 'Alpha' },
+      { when: '2026-03-15', name: 'Beta' },
+      { when: '2026-06-30', name: 'Gamma' },
+    ];
+    const fileInput = container.querySelector('input[type="file"]') as HTMLInputElement;
+    fireEvent.change(fileInput, {
+      target: { files: [new File([JSON.stringify(dated)], 'd.json', { type: 'application/json' })] },
+    });
+
+    await waitFor(() => expect(screen.getByText('Tables')).toBeInTheDocument());
+    fireEvent.click(screen.getByText('Tables'));
+    await waitFor(() => expect(screen.getByText('Alpha')).toBeInTheDocument());
+
+    // Narrow to Feb–Apr: only Beta remains.
+    fireEvent.change(screen.getByLabelText('From'), { target: { value: '2026-02-01' } });
+    fireEvent.change(screen.getByLabelText('To'), { target: { value: '2026-04-01' } });
+    await waitFor(() => {
+      expect(screen.queryByText('Alpha')).not.toBeInTheDocument();
+      expect(screen.getByText('Beta')).toBeInTheDocument();
+      expect(screen.queryByText('Gamma')).not.toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByText('Clear dates'));
+    await waitFor(() => expect(screen.getByText('Alpha')).toBeInTheDocument());
+  });
+});
