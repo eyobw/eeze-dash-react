@@ -9,6 +9,7 @@ export const CHART_TYPES = [
   'scatterPlot',
   'radarChart',
   'boxPlotChart',
+  'donut',
 ] as const;
 
 export type ChartType = (typeof CHART_TYPES)[number];
@@ -63,6 +64,7 @@ export type WidgetConfig =
   | { type: 'scatterPlot'; xColumn: string; yColumn: string }
   | { type: 'radarChart'; numericColumns: string[]; groupColumn: string | null }
   | { type: 'boxPlotChart'; numericColumns: string[] }
+  | { type: 'donut'; column: string }
   | { type: 'note'; text: string };
 
 /** Chart configs only (every WidgetConfig except notes). */

@@ -32,6 +32,7 @@ import ScatterPlotWidget from '@/components/charts/ScatterPlotWidget';
 import HorizontalBarChart from '@/components/charts/HorizontalBarChart';
 import RadarChartWidget from '@/components/charts/RadarChartWidget';
 import StackedBarChart from '@/components/charts/StackedBarChart';
+import DonutChart from '@/components/charts/DonutChart';
 
 export type Row = Record<string, unknown>;
 type ConfigOf<T extends ChartType> = Extract<WidgetConfig, { type: T }>;
@@ -227,6 +228,16 @@ export const chartRegistry: { [T in ChartType]: ChartDef<T> } = {
     defaults: () => ({ numericColumns: [] }),
     validate: (c) => c.numericColumns.length >= 1,
     makeName: () => 'Box Plot',
+  },
+  donut: {
+    type: 'donut',
+    label: 'Donut',
+    transform: (rows, c) => findRow(rows, c.column),
+    Component: ({ data }) => <DonutChart data={data as FrequencyDatum[]} />,
+    fields: [{ key: 'column', label: 'Column', kind: 'single', source: 'barPieColumns' }],
+    defaults: (a) => ({ column: a.barPieColumns[0] ?? '' }),
+    validate: (c) => c.column !== '',
+    makeName: (c) => `Donut Chart for ${c.column}`,
   },
 };
 
