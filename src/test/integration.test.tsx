@@ -259,6 +259,8 @@ describe('Integration: About Page', () => {
 
     expect(screen.getByText('Customizable Dash App')).toBeInTheDocument();
     expect(screen.getByText(/browser based client side dashboard/)).toBeInTheDocument();
+    expect(screen.getByText(/JSON, CSV, TSV, or NDJSON/)).toBeInTheDocument();
+    expect(screen.getByText('What you can do')).toBeInTheDocument();
     expect(screen.getByText('npm install')).toBeInTheDocument();
     expect(screen.getByText('npm run dev')).toBeInTheDocument();
   });
