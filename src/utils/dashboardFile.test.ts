@@ -41,6 +41,10 @@ describe('parseDashboardFile', () => {
     }
   });
 
+  it('rejects JSON that is not an object', () => {
+    expect(parseDashboardFile('42')).toEqual({ ok: false, error: 'Not a dashboard file.' });
+  });
+
   it('rejects invalid JSON', () => {
     const result = parseDashboardFile('{not json');
     expect(result).toEqual({ ok: false, error: 'Not valid JSON.' });
