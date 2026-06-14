@@ -10,6 +10,7 @@ import ConfigModal from '@/components/modals/ConfigModal';
 import DeleteDashboardModal from '@/components/modals/DeleteDashboardModal';
 import InlineEdit from '@/components/common/InlineEdit';
 import { serializeDashboard, parseDashboardFile, dashboardSlug } from '@/utils/dashboardFile';
+import { parseDataFile } from '@/utils/parseDataFile';
 import { downloadText } from '@/utils/download';
 import { exportPng, exportPdf } from '@/utils/exportImage';
 import type { ChartType, ChartConfig } from '@/types';
@@ -17,6 +18,7 @@ import type { ChartType, ChartConfig } from '@/types';
 export default function DashboardPage() {
   const {
     state,
+    loadData,
     addWidget,
     updateWidget,
     renameWidget,
@@ -94,6 +96,21 @@ export default function DashboardPage() {
     reader.readAsText(file);
   };
 
+  const handleImportData = (file: File) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = parseDataFile(file.name, String(reader.result));
+      if (result.ok) {
+        loadData(result.rows);
+        setError(null);
+      } else {
+        setError(result.error);
+      }
+    };
+    reader.onerror = () => setError('Failed to read file.');
+    reader.readAsText(file);
+  };
+
   if (!state.data || !state.analysis) {
     return <FileUploadPrompt />;
   }
@@ -115,6 +132,7 @@ export default function DashboardPage() {
             <DashboardToolbar
               onExportJson={handleExportJson}
               onImportFile={handleImportFile}
+              onImportData={handleImportData}
               onExportPng={handleExportPng}
               onExportPdf={handleExportPdf}
               onClear={() => setDeleteOpen(true)}
