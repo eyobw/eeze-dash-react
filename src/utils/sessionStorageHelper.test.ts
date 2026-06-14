@@ -5,6 +5,7 @@ import {
   saveDashboard,
   loadDashboard,
   clearAll,
+  normalizeWidgets,
 } from './sessionStorageHelper';
 
 beforeEach(() => {
@@ -68,5 +69,22 @@ describe('sessionStorageHelper', () => {
     clearAll();
     expect(loadData()).toBeNull();
     expect(loadDashboard()).toBeNull();
+  });
+});
+
+describe('normalizeWidgets', () => {
+  it('drops widgets with an unknown config type and keeps valid ones', () => {
+    const result = normalizeWidgets([
+      { id: '1', config: { type: 'pieChart', column: 'gender' } },
+      { id: '2', config: { type: 'bogus' } },
+      'not-an-object',
+    ]);
+    expect(result).toHaveLength(1);
+    expect(result[0]!.id).toBe('1');
+  });
+
+  it('coerces a note with missing text to an empty string', () => {
+    const result = normalizeWidgets([{ id: 'n1', config: { type: 'note' } }]);
+    expect(result[0]!.config).toEqual({ type: 'note', text: '' });
   });
 });

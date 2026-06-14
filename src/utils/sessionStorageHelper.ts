@@ -66,6 +66,21 @@ function isValidWidget(value: unknown): value is Widget {
   return true;
 }
 
+export function normalizeWidgets(raw: unknown[]): Widget[] {
+  const valid = raw.filter((w) => {
+    const ok = isValidWidget(w);
+    if (!ok) {
+      console.warn('Dropping incompatible stored widget', w);
+    }
+    return ok;
+  }) as Widget[];
+  return valid.map((w) =>
+    w.config.type === 'note' && typeof (w.config as { text?: unknown }).text !== 'string'
+      ? { ...w, config: { type: 'note' as const, text: '' } }
+      : w
+  );
+}
+
 export function loadDashboard(): StoredDashboard | null {
   const raw = sessionStorage.getItem(KEYS.dashboard);
   if (!raw) return null;
@@ -76,22 +91,11 @@ export function loadDashboard(): StoredDashboard | null {
       widgets?: unknown[];
       layouts?: LayoutItem[];
     };
-    const widgets = (parsed.widgets ?? []).filter((w) => {
-      const ok = isValidWidget(w);
-      if (!ok) {
-        console.warn('Dropping incompatible stored widget', w);
-      }
-      return ok;
-    }) as Widget[];
-    const normalized = widgets.map((w) =>
-      w.config.type === 'note' && typeof (w.config as { text?: unknown }).text !== 'string'
-        ? { ...w, config: { type: 'note' as const, text: '' } }
-        : w
-    );
+    const widgets = normalizeWidgets(parsed.widgets ?? []);
     return {
       title: typeof parsed.title === 'string' ? parsed.title : '',
       description: typeof parsed.description === 'string' ? parsed.description : '',
-      widgets: normalized,
+      widgets,
       layouts: parsed.layouts ?? [],
     };
   } catch {
