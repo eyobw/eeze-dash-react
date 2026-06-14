@@ -3,13 +3,15 @@ import { useRef } from 'react';
 interface Props {
   onExportJson: () => void;
   onImportFile: (file: File) => void;
+  onExportPng: () => void;
+  onExportPdf: () => void;
   onClear: () => void;
   importError: string | null;
 }
 
 const btn = 'px-3 py-1.5 text-sm bg-blue-600 text-white rounded hover:bg-blue-700';
 
-export default function DashboardToolbar({ onExportJson, onImportFile, onClear, importError }: Props) {
+export default function DashboardToolbar({ onExportJson, onImportFile, onExportPng, onExportPdf, onClear, importError }: Props) {
   const fileRef = useRef<HTMLInputElement>(null);
 
   return (
@@ -19,6 +21,12 @@ export default function DashboardToolbar({ onExportJson, onImportFile, onClear, 
       </button>
       <button type="button" onClick={() => fileRef.current?.click()} className={btn}>
         Import JSON
+      </button>
+      <button type="button" onClick={onExportPng} className={btn}>
+        Export PNG
+      </button>
+      <button type="button" onClick={onExportPdf} className={btn}>
+        Export PDF
       </button>
       <button type="button" onClick={onClear} className={btn}>
         Clear Dashboard

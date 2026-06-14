@@ -11,6 +11,7 @@ import DeleteDashboardModal from '@/components/modals/DeleteDashboardModal';
 import InlineEdit from '@/components/common/InlineEdit';
 import { serializeDashboard, parseDashboardFile, dashboardSlug } from '@/utils/dashboardFile';
 import { downloadText } from '@/utils/download';
+import { exportPng, exportPdf } from '@/utils/exportImage';
 import type { ChartType, ChartConfig } from '@/types';
 
 export default function DashboardPage() {
@@ -64,6 +65,14 @@ export default function DashboardPage() {
     downloadText(`${dashboardSlug(state.title)}.json`, serializeDashboard(state), 'application/json');
   };
 
+  const handleExportPng = () => {
+    if (exportRef.current) void exportPng(exportRef.current, `${dashboardSlug(state.title)}.png`);
+  };
+
+  const handleExportPdf = () => {
+    if (exportRef.current) void exportPdf(exportRef.current, `${dashboardSlug(state.title)}.pdf`);
+  };
+
   const handleImportFile = (file: File) => {
     const reader = new FileReader();
     reader.onload = () => {
@@ -100,6 +109,8 @@ export default function DashboardPage() {
             <DashboardToolbar
               onExportJson={handleExportJson}
               onImportFile={handleImportFile}
+              onExportPng={handleExportPng}
+              onExportPdf={handleExportPdf}
               onClear={() => setDeleteOpen(true)}
               importError={importError}
             />

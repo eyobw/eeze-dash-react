@@ -6,6 +6,8 @@ function setup(overrides = {}) {
   const props = {
     onExportJson: vi.fn(),
     onImportFile: vi.fn(),
+    onExportPng: vi.fn(),
+    onExportPdf: vi.fn(),
     onClear: vi.fn(),
     importError: null,
     ...overrides,
@@ -32,5 +34,13 @@ describe('DashboardToolbar', () => {
   it('shows an import error when provided', () => {
     setup({ importError: 'Not valid JSON.' });
     expect(screen.getByText('Not valid JSON.')).toBeInTheDocument();
+  });
+
+  it('calls onExportPng and onExportPdf when those buttons are clicked', () => {
+    const props = setup();
+    fireEvent.click(screen.getByText('Export PNG'));
+    fireEvent.click(screen.getByText('Export PDF'));
+    expect(props.onExportPng).toHaveBeenCalledTimes(1);
+    expect(props.onExportPdf).toHaveBeenCalledTimes(1);
   });
 });

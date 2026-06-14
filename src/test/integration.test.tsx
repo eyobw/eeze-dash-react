@@ -367,6 +367,17 @@ describe('Integration: Import dashboard', () => {
   });
 });
 
+describe('Integration: Image export buttons', () => {
+  it('shows Export PNG and Export PDF after upload', async () => {
+    const { container } = renderDashboard();
+    uploadFile(container);
+    await waitFor(() => {
+      expect(screen.getByText('Export PNG')).toBeInTheDocument();
+      expect(screen.getByText('Export PDF')).toBeInTheDocument();
+    });
+  });
+});
+
 describe('Integration: Rename chart', () => {
   it('keeps a custom title after editing the chart config', async () => {
     const { container } = renderDashboard();
