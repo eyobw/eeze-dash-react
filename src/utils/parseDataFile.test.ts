@@ -32,6 +32,11 @@ describe('parseDataFile', () => {
     expect(r).toEqual({ ok: false, error: 'Unsupported file type: .txt' });
   });
 
+  it('rejects a filename with no extension', () => {
+    const r = parseDataFile('README', 'hello');
+    expect(r).toEqual({ ok: false, error: 'Unsupported file type: README' });
+  });
+
   it('rejects malformed JSON with the parser message', () => {
     const r = parseDataFile('d.json', '{not json');
     expect(r.ok).toBe(false);
