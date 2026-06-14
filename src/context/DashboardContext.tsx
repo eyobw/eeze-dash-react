@@ -12,6 +12,7 @@ import type {
   LayoutItem,
   WidgetConfig,
   DashboardRestorePayload,
+  DateFilter,
 } from '@/types';
 import { analyzeColumns } from '@/utils/dataAnalysis';
 import { useDashboardPersistence, useAutoSave } from '@/hooks/useDashboardPersistence';
@@ -24,13 +25,14 @@ const initialState: DashboardState = {
   analysis: null,
   title: '',
   description: '',
+  dateFilter: null,
 };
 
 function reducer(state: DashboardState, action: DashboardAction): DashboardState {
   switch (action.type) {
     case 'LOAD_DATA': {
       const analysis = analyzeColumns(action.payload);
-      return { ...state, data: action.payload, analysis };
+      return { ...state, data: action.payload, analysis, dateFilter: null };
     }
     case 'ADD_WIDGET':
       return {
@@ -77,8 +79,11 @@ function reducer(state: DashboardState, action: DashboardAction): DashboardState
         analysis,
         title: action.payload.title,
         description: action.payload.description,
+        dateFilter: action.payload.dateFilter ?? null,
       };
     }
+    case 'SET_DATE_FILTER':
+      return { ...state, dateFilter: action.payload };
     case 'CLEAR_ALL':
       return initialState;
     default:
@@ -98,6 +103,7 @@ interface DashboardContextValue {
   clearDashboard: () => void;
   setDashboardTitle: (title: string) => void;
   setDashboardDescription: (description: string) => void;
+  setDateFilter: (filter: DateFilter | null) => void;
   importDashboard: (payload: DashboardRestorePayload) => void;
 }
 
@@ -110,17 +116,24 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
 
   // Restore session on mount
   useEffect(() => {
-    const { data, widgets, layouts, title, description } = restoreSession();
+    const { data, widgets, layouts, title, description, dateFilter } = restoreSession();
     if (data && data.length > 0) {
       dispatch({
         type: 'RESTORE_DASHBOARD',
-        payload: { data, widgets, layouts, title, description },
+        payload: { data, widgets, layouts, title, description, dateFilter },
       });
     }
   }, [restoreSession]);
 
   // Auto-save widgets/layouts on change
-  useAutoSave(state.title, state.description, state.widgets, state.layouts, state.data !== null);
+  useAutoSave(
+    state.title,
+    state.description,
+    state.widgets,
+    state.layouts,
+    state.dateFilter,
+    state.data !== null
+  );
 
   const loadData = useCallback(
     (data: Record<string, unknown>[]) => {
@@ -169,6 +182,11 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
     dispatch({ type: 'SET_DASHBOARD_DESCRIPTION', payload: description });
   }, []);
 
+  const setDateFilter = useCallback(
+    (filter: DateFilter | null) => dispatch({ type: 'SET_DATE_FILTER', payload: filter }),
+    []
+  );
+
   const importDashboard = useCallback(
     (payload: DashboardRestorePayload) => {
       persistData(payload.data);
@@ -191,6 +209,7 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
         clearDashboard,
         setDashboardTitle,
         setDashboardDescription,
+        setDateFilter,
         importDashboard,
       }}
     >

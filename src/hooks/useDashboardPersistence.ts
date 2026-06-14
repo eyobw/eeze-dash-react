@@ -1,5 +1,5 @@
 import { useEffect, useCallback } from 'react';
-import type { Widget, LayoutItem } from '@/types';
+import type { Widget, LayoutItem, DateFilter } from '@/types';
 import {
   saveData,
   loadData,
@@ -15,6 +15,7 @@ interface PersistenceResult {
     layouts: LayoutItem[];
     title: string;
     description: string;
+    dateFilter: DateFilter | null;
   };
   persistData: (data: Record<string, unknown>[]) => void;
   clearSession: () => void;
@@ -30,6 +31,7 @@ export function useDashboardPersistence(): PersistenceResult {
       layouts: dashboard?.layouts ?? [],
       title: dashboard?.title ?? '',
       description: dashboard?.description ?? '',
+      dateFilter: dashboard?.dateFilter ?? null,
     };
   }, []);
 
@@ -52,11 +54,12 @@ export function useAutoSave(
   description: string,
   widgets: Widget[],
   layouts: LayoutItem[],
+  dateFilter: DateFilter | null,
   hasData: boolean
 ): void {
   useEffect(() => {
     if (hasData) {
-      saveDashboard(title, description, widgets, layouts);
+      saveDashboard(title, description, widgets, layouts, dateFilter);
     }
-  }, [title, description, widgets, layouts, hasData]);
+  }, [title, description, widgets, layouts, dateFilter, hasData]);
 }

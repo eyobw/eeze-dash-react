@@ -9,6 +9,7 @@ const state: DashboardState = {
   analysis: null,
   title: 'Sales',
   description: 'notes',
+  dateFilter: null,
 };
 
 describe('serializeDashboard', () => {

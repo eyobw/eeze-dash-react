@@ -63,6 +63,14 @@ describe('sessionStorageHelper', () => {
     expect(loaded?.widgets[0].config).toEqual({ type: 'note', text: '' });
   });
 
+  it('round-trips a dateFilter (and defaults to null when absent)', () => {
+    saveDashboard('t', 'd', [], [], { column: 'created', start: '2026-01-01', end: '2026-06-30' });
+    expect(loadDashboard()?.dateFilter).toEqual({ column: 'created', start: '2026-01-01', end: '2026-06-30' });
+
+    saveDashboard('t', 'd', [], []);
+    expect(loadDashboard()?.dateFilter ?? null).toBeNull();
+  });
+
   it('clears all storage', () => {
     saveData([{ a: 1 }]);
     saveDashboard('', '', [], []);
