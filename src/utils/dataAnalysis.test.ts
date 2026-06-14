@@ -9,6 +9,7 @@ import {
   applyFilter,
   boxPlotData,
   histogramData,
+  bubbleData,
 } from './dataAnalysis';
 
 const sampleData = [
@@ -193,5 +194,19 @@ describe('histogramData', () => {
 
   it('drops non-numeric values and returns [] when none remain', () => {
     expect(histogramData([{ x: 'a' }, { x: 'b' }], 'x', 5)).toEqual([]);
+  });
+});
+
+describe('bubbleData', () => {
+  it('maps three numeric columns to x/y/z and drops rows with a non-numeric value', () => {
+    const rows = [
+      { a: 1, b: 2, c: 3 },
+      { a: 4, b: 5, c: 'x' },
+      { a: 6, b: 7, c: 8 },
+    ];
+    expect(bubbleData(rows, 'a', 'b', 'c')).toEqual([
+      { x: 1, y: 2, z: 3 },
+      { x: 6, y: 7, z: 8 },
+    ]);
   });
 });

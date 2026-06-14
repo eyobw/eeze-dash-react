@@ -9,6 +9,7 @@ import type {
   MultiBarSeries,
   FrequencyDatum,
   ScatterDatum,
+  BubbleDatum,
   RadarDatum,
   BoxPlotDatum,
 } from '@/types';
@@ -22,6 +23,7 @@ import {
   applyFilter,
   boxPlotData,
   histogramData,
+  bubbleData,
 } from '@/utils/dataAnalysis';
 import DiscreteBarChart from '@/components/charts/DiscreteBarChart';
 import PieChartWidget from '@/components/charts/PieChartWidget';
@@ -36,6 +38,7 @@ import StackedBarChart from '@/components/charts/StackedBarChart';
 import DonutChart from '@/components/charts/DonutChart';
 import TreemapChart from '@/components/charts/TreemapChart';
 import HistogramChart from '@/components/charts/HistogramChart';
+import BubbleChart from '@/components/charts/BubbleChart';
 
 export type Row = Record<string, unknown>;
 type ConfigOf<T extends ChartType> = Extract<WidgetConfig, { type: T }>;
@@ -261,6 +264,24 @@ export const chartRegistry: { [T in ChartType]: ChartDef<T> } = {
     defaults: (a) => ({ column: a.numericColumns[0] ?? '', bins: 10 }),
     validate: (c) => c.column !== '',
     makeName: (c) => `Histogram of ${c.column}`,
+  },
+  bubble: {
+    type: 'bubble',
+    label: 'Bubble',
+    transform: (rows, c) => bubbleData(rows, c.xColumn, c.yColumn, c.sizeColumn),
+    Component: ({ data }) => <BubbleChart data={data as BubbleDatum[]} />,
+    fields: [
+      { key: 'xColumn', label: 'X Axis (numeric)', kind: 'single', source: 'numericColumns' },
+      { key: 'yColumn', label: 'Y Axis (numeric)', kind: 'single', source: 'numericColumns' },
+      { key: 'sizeColumn', label: 'Size (numeric)', kind: 'single', source: 'numericColumns' },
+    ],
+    defaults: (a) => ({
+      xColumn: a.numericColumns[0] ?? '',
+      yColumn: a.numericColumns[1] ?? '',
+      sizeColumn: a.numericColumns[2] ?? '',
+    }),
+    validate: (c) => c.xColumn !== '' && c.yColumn !== '' && c.sizeColumn !== '',
+    makeName: (c) => `Bubble: ${c.xColumn} vs ${c.yColumn}`,
   },
 };
 

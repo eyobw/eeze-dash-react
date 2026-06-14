@@ -88,6 +88,21 @@ describe('deriveChartData (golden — matches old baked output)', () => {
     ]);
   });
 
+  it('bubble maps three numeric columns to x/y/z', () => {
+    const data = deriveChartData(sampleData, {
+      type: 'bubble',
+      xColumn: 'age',
+      yColumn: 'score',
+      sizeColumn: 'age',
+    });
+    expect(data).toEqual([
+      { x: 30, y: 90, z: 30 },
+      { x: 25, y: 85, z: 25 },
+      { x: 35, y: 92, z: 35 },
+      { x: 28, y: 78, z: 28 },
+    ]);
+  });
+
   it('multi bar equals nestMultiBarGraphData output', () => {
     const data = deriveChartData(sampleData, {
       type: 'multiBarChart',

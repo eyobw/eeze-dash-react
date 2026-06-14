@@ -1,4 +1,4 @@
-import type { DatasetAnalysis, FrequencyDatum, MultiBarSeries, LineSeries, BoxPlotQuartiles, BoxPlotDatum, ScatterDatum, RadarDatum } from '@/types';
+import type { DatasetAnalysis, FrequencyDatum, MultiBarSeries, LineSeries, BoxPlotQuartiles, BoxPlotDatum, ScatterDatum, BubbleDatum, RadarDatum } from '@/types';
 
 /**
  * Analyze columns of a dataset to determine which columns are suitable
@@ -293,4 +293,23 @@ export function histogramData(
     key: `${fmt(min + i * width)} to ${fmt(min + (i + 1) * width)}`,
     value: count,
   }));
+}
+
+/**
+ * Build bubble-chart data from three numeric columns (x, y, and point size).
+ * Rows where any of the three is non-numeric are dropped.
+ */
+export function bubbleData(
+  data: Record<string, unknown>[],
+  xColumn: string,
+  yColumn: string,
+  sizeColumn: string
+): BubbleDatum[] {
+  return data
+    .map((row) => ({
+      x: Number(row[xColumn]),
+      y: Number(row[yColumn]),
+      z: Number(row[sizeColumn]),
+    }))
+    .filter((d) => !isNaN(d.x) && !isNaN(d.y) && !isNaN(d.z));
 }
