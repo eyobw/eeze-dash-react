@@ -1,5 +1,5 @@
 import type { DatasetAnalysis, FrequencyDatum, MultiBarSeries, LineSeries, BoxPlotQuartiles, BoxPlotDatum, ScatterDatum, BubbleDatum, RadarDatum } from '@/types';
-import { parseDateColumn } from '@/utils/dateParsing';
+import { isDateColumn, parseDateColumn } from '@/utils/dateParsing';
 
 /**
  * Analyze columns of a dataset to determine which columns are suitable
@@ -55,21 +55,7 @@ export function analyzeColumns(data: Record<string, unknown>[]): DatasetAnalysis
     }
   }
 
-  const dateColumns = columns.filter((col) => {
-    const values = data.map((row) => row[col]);
-    const parsed = parseDateColumn(values);
-    let nonEmpty = 0;
-    let ok = 0;
-    for (let i = 0; i < values.length; i++) {
-      const v = values[i];
-      if (v === null || v === undefined || (typeof v === 'string' && v.trim() === '')) {
-        continue;
-      }
-      nonEmpty += 1;
-      if (parsed[i] !== null) ok += 1;
-    }
-    return nonEmpty > 0 && ok / nonEmpty >= 0.9;
-  });
+  const dateColumns = columns.filter((col) => isDateColumn(data.map((row) => row[col])));
 
   return {
     columns,
@@ -151,9 +137,32 @@ export function lineChartDataGenerator(
   return yColumns.map((col) => ({
     key: col,
     values: data.map((row) => ({
-      x: row[xColumn],
+      x: String(row[xColumn]),
       y: Number(row[col]) || 0,
     })),
+  }));
+}
+
+/**
+ * Build line series from a date X column: parse to timestamps, drop rows whose
+ * X doesn't parse, sort ascending, slice to the earliest `maxRows`, and emit a
+ * numeric (epoch-ms) x so the chart can render a time-scaled axis.
+ */
+export function lineSeriesByDate(
+  data: Record<string, unknown>[],
+  xColumn: string,
+  yColumns: string[],
+  maxRows: number
+): LineSeries[] {
+  const timestamps = parseDateColumn(data.map((row) => row[xColumn]));
+  const points = data
+    .map((row, i) => ({ t: timestamps[i], row }))
+    .filter((p): p is { t: number; row: Record<string, unknown> } => p.t !== null)
+    .sort((a, b) => a.t - b.t)
+    .slice(0, maxRows);
+  return yColumns.map((col) => ({
+    key: col,
+    values: points.map((p) => ({ x: p.t, y: Number(p.row[col]) || 0 })),
   }));
 }
 

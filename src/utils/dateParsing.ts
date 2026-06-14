@@ -96,6 +96,22 @@ function parseValue(value: unknown, order: SlashOrder): number | null {
   return parseISO(s) ?? parseSlash(s, order) ?? parseNamedMonth(s);
 }
 
+/** True when a column is a date column: > 0 non-empty values and >= 90% parse. */
+export function isDateColumn(values: unknown[]): boolean {
+  const parsed = parseDateColumn(values);
+  let nonEmpty = 0;
+  let ok = 0;
+  for (let i = 0; i < values.length; i++) {
+    const v = values[i];
+    if (v === null || v === undefined || (typeof v === 'string' && v.trim() === '')) {
+      continue;
+    }
+    nonEmpty += 1;
+    if (parsed[i] !== null) ok += 1;
+  }
+  return nonEmpty > 0 && ok / nonEmpty >= 0.9;
+}
+
 export function parseDateColumn(values: unknown[]): (number | null)[] {
   const strings = values
     .filter((v): v is string => typeof v === 'string')

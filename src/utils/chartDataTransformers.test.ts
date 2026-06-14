@@ -65,6 +65,14 @@ describe('toRechartsLine', () => {
       { x: 'b', S1: 2, S2: 4 },
     ]);
   });
+
+  it('preserves a numeric x (timestamp) without stringifying', () => {
+    const series = [{ key: 'S1', values: [{ x: 1000, y: 1 }, { x: 2000, y: 2 }] }];
+    expect(toRechartsLine(series)).toEqual([
+      { x: 1000, S1: 1 },
+      { x: 2000, S1: 2 },
+    ]);
+  });
 });
 
 describe('toRechartsBoxPlot', () => {

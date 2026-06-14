@@ -103,6 +103,57 @@ describe('deriveChartData (golden — matches old baked output)', () => {
     ]);
   });
 
+  it('line chart sorts a date X column chronologically with numeric timestamps', () => {
+    const dated = [
+      { when: '2026-03-01', v: 3 },
+      { when: '2026-01-01', v: 1 },
+      { when: '2026-02-01', v: 2 },
+    ];
+    const data = deriveChartData(dated, {
+      type: 'lineChart',
+      xColumn: 'when',
+      yColumns: ['v'],
+      filter: {},
+      maxRows: 10,
+    });
+    expect(data).toEqual([
+      {
+        key: 'v',
+        values: [
+          { x: Date.UTC(2026, 0, 1), y: 1 },
+          { x: Date.UTC(2026, 1, 1), y: 2 },
+          { x: Date.UTC(2026, 2, 1), y: 3 },
+        ],
+      },
+    ]);
+  });
+
+  it('line chart keeps a numeric non-date X categorical (stringified, row order)', () => {
+    const numericX = [
+      { year: 2021, v: 6 },
+      { year: 2020, v: 5 },
+      { year: 2022, v: 7 },
+    ];
+    const data = deriveChartData(numericX, {
+      type: 'lineChart',
+      xColumn: 'year',
+      yColumns: ['v'],
+      filter: {},
+      maxRows: 10,
+    });
+    // Not a date column -> categorical path: x stringified, NOT sorted.
+    expect(data).toEqual([
+      {
+        key: 'v',
+        values: [
+          { x: '2021', y: 6 },
+          { x: '2020', y: 5 },
+          { x: '2022', y: 7 },
+        ],
+      },
+    ]);
+  });
+
   it('multi bar equals nestMultiBarGraphData output', () => {
     const data = deriveChartData(sampleData, {
       type: 'multiBarChart',
