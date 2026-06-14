@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { parseCSV } from './csvParser';
+import { parseCSV, parseTSV } from './csvParser';
 
 describe('parseCSV', () => {
   it('parses simple CSV with header row', () => {
@@ -75,5 +75,35 @@ describe('parseCSV', () => {
     const result = parseCSV(csv);
     expect(result[0].val).toBe(-5);
     expect(result[1].val).toBe(-3.14);
+  });
+});
+
+describe('parseTSV', () => {
+  it('parses tab-delimited rows with a header', () => {
+    const tsv = 'name\tage\tcity\nAlice\t30\tNYC\nBob\t25\tLA';
+    expect(parseTSV(tsv)).toEqual([
+      { name: 'Alice', age: 30, city: 'NYC' },
+      { name: 'Bob', age: 25, city: 'LA' },
+    ]);
+  });
+
+  it('auto-detects numeric values', () => {
+    const tsv = 'col1\tcol2\nhello\t42';
+    const result = parseTSV(tsv);
+    expect(result[0].col1).toBe('hello');
+    expect(result[0].col2).toBe(42);
+  });
+
+  it('handles a quoted field containing a tab', () => {
+    const tsv = 'name\tnote\nAlice\t"a\tb"';
+    const result = parseTSV(tsv);
+    expect(result[0].note).toBe('a\tb');
+  });
+
+  it('does not split on commas', () => {
+    const tsv = 'a\tb\n1,2\t3';
+    const result = parseTSV(tsv);
+    expect(result[0].a).toBe('1,2');
+    expect(result[0].b).toBe(3);
   });
 });

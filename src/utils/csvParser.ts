@@ -4,10 +4,18 @@
  * numeric auto-detection, BOM stripping.
  */
 export function parseCSV(text: string): Record<string, unknown>[] {
+  return parseDelimited(text, ',');
+}
+
+export function parseTSV(text: string): Record<string, unknown>[] {
+  return parseDelimited(text, '\t');
+}
+
+function parseDelimited(text: string, delimiter: string): Record<string, unknown>[] {
   // Strip UTF-8 BOM
   const cleaned = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
 
-  const rows = parseRows(cleaned);
+  const rows = parseRows(cleaned, delimiter);
   if (rows.length < 2) return [];
 
   const headers = rows[0];
@@ -33,7 +41,7 @@ export function parseCSV(text: string): Record<string, unknown>[] {
  * Parse CSV text into a 2D array of strings.
  * Handles quoted fields and escaped quotes (RFC 4180).
  */
-function parseRows(text: string): string[][] {
+function parseRows(text: string, delimiter: string): string[][] {
   const rows: string[][] = [];
   let i = 0;
   const len = text.length;
@@ -71,7 +79,7 @@ function parseRows(text: string): string[][] {
       } else {
         // Unquoted field
         let field = '';
-        while (i < len && text[i] !== ',' && text[i] !== '\n' && text[i] !== '\r') {
+        while (i < len && text[i] !== delimiter && text[i] !== '\n' && text[i] !== '\r') {
           field += text[i];
           i++;
         }
@@ -80,8 +88,8 @@ function parseRows(text: string): string[][] {
 
       // Check what follows the field
       if (i >= len) break;
-      if (text[i] === ',') {
-        i++; // skip comma, continue to next field
+      if (text[i] === delimiter) {
+        i++; // skip delimiter, continue to next field
       } else if (text[i] === '\r') {
         i++; // skip CR
         if (i < len && text[i] === '\n') i++; // skip LF
