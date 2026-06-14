@@ -3,6 +3,7 @@ import { useRef } from 'react';
 interface Props {
   onExportJson: () => void;
   onImportFile: (file: File) => void;
+  onImportData: (file: File) => void;
   onExportPng: () => void;
   onExportPdf: () => void;
   onClear: () => void;
@@ -11,16 +12,28 @@ interface Props {
 
 const btn = 'px-3 py-1.5 text-sm bg-blue-600 text-white rounded hover:bg-blue-700';
 
-export default function DashboardToolbar({ onExportJson, onImportFile, onExportPng, onExportPdf, onClear, error }: Props) {
-  const fileRef = useRef<HTMLInputElement>(null);
+export default function DashboardToolbar({
+  onExportJson,
+  onImportFile,
+  onImportData,
+  onExportPng,
+  onExportPdf,
+  onClear,
+  error,
+}: Props) {
+  const dashboardRef = useRef<HTMLInputElement>(null);
+  const dataRef = useRef<HTMLInputElement>(null);
 
   return (
     <div className="mb-4 flex flex-wrap items-center gap-2">
-      <button type="button" onClick={onExportJson} className={btn}>
-        Export JSON
+      <button type="button" onClick={() => dataRef.current?.click()} className={btn}>
+        Import Data
       </button>
-      <button type="button" onClick={() => fileRef.current?.click()} className={btn}>
-        Import JSON
+      <button type="button" onClick={onExportJson} className={btn}>
+        Export Dashboard
+      </button>
+      <button type="button" onClick={() => dashboardRef.current?.click()} className={btn}>
+        Import Dashboard
       </button>
       <button type="button" onClick={onExportPng} className={btn}>
         Export PNG
@@ -32,9 +45,21 @@ export default function DashboardToolbar({ onExportJson, onImportFile, onExportP
         Clear Dashboard
       </button>
       <input
-        ref={fileRef}
+        ref={dataRef}
         type="file"
-        accept="application/json"
+        accept=".json,.csv,.tsv,.ndjson,.jsonl"
+        aria-label="Import data file"
+        className="hidden"
+        onChange={(e) => {
+          const file = e.target.files?.[0];
+          if (file) onImportData(file);
+          e.target.value = '';
+        }}
+      />
+      <input
+        ref={dashboardRef}
+        type="file"
+        accept=".json"
         aria-label="Import dashboard file"
         className="hidden"
         onChange={(e) => {
