@@ -112,6 +112,7 @@ export interface DatasetAnalysis {
   barPieColumns: string[];
   lineChartXColumns: string[];
   lineFilterColumns: [string, unknown][];
+  dateColumns: string[];
   totalRows: number;
 }
 
