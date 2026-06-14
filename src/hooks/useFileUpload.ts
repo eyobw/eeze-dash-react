@@ -18,7 +18,6 @@ export function useFileUpload(onLoad: (data: Record<string, unknown>[]) => void)
       reader.onload = () => {
         const result = parseDataFile(file.name, String(reader.result));
         if (result.ok) {
-          setError(null);
           onLoad(result.rows);
         } else {
           setError(result.error);
