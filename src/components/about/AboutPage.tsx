@@ -55,7 +55,7 @@ export default function AboutPage() {
             <p className="text-sm text-gray-600">
               eeze-Dash is open source (MIT) and ships as a static site, so you can
               self-host it anywhere. Get the code or contribute on{' '}
-              <a href="https://github.com/eyobw" className="text-blue-600 hover:underline">
+              <a href="https://github.com/eyobw/eeze-dash-react" className="text-blue-600 hover:underline">
                 GitHub
               </a>
               .
@@ -73,7 +73,7 @@ export default function AboutPage() {
             <h4 className="font-bold mb-2">Links</h4>
             <ul className="list-none text-sm space-y-1">
               <li>
-                <a href="https://github.com/eyobw" className="text-blue-600 hover:underline">
+                <a href="https://github.com/eyobw/eeze-dash-react" className="text-blue-600 hover:underline">
                   GitHub
                 </a>
               </li>

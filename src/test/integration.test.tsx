@@ -5,6 +5,7 @@ import { DashboardProvider } from '@/context/DashboardContext';
 import DashboardPage from '@/components/dashboard/DashboardPage';
 import AboutPage from '@/components/about/AboutPage';
 import { encodeDashboard } from '@/utils/shareLink';
+import { saveData, saveDashboard } from '@/utils/sessionStorageHelper';
 import type { DashboardState } from '@/types';
 
 const sampleData = [
@@ -47,7 +48,7 @@ beforeEach(() => {
 describe('Integration: Upload Flow', () => {
   it('shows upload prompt initially', () => {
     renderDashboard();
-    expect(screen.getByText('Customizable-Dash')).toBeInTheDocument();
+    expect(screen.getByText('eeze-Dash')).toBeInTheDocument();
     expect(screen.getByText(/Upload your data in JSON, CSV, TSV, or NDJSON format/)).toBeInTheDocument();
   });
 
@@ -246,7 +247,7 @@ describe('Integration: Delete Dashboard', () => {
 
     await waitFor(() => {
       // Should return to upload prompt
-      expect(screen.getByText('Customizable-Dash')).toBeInTheDocument();
+      expect(screen.getByText('eeze-Dash')).toBeInTheDocument();
     });
   });
 });
@@ -305,7 +306,7 @@ describe('Integration: Routing', () => {
         </DashboardProvider>
       </MemoryRouter>
     );
-    expect(screen.getByText('Customizable-Dash')).toBeInTheDocument();
+    expect(screen.getByText('eeze-Dash')).toBeInTheDocument();
   });
 
   it('renders about page at /about', () => {
@@ -456,7 +457,7 @@ describe('Integration: Input formats', () => {
     await waitFor(() => {
       expect(screen.getByText('Unsupported file type: .txt')).toBeInTheDocument();
     });
-    expect(screen.getByText('Customizable-Dash')).toBeInTheDocument();
+    expect(screen.getByText('eeze-Dash')).toBeInTheDocument();
   });
 });
 
@@ -551,6 +552,39 @@ describe('Integration: Shareable link', () => {
     // Bad link -> no shared dashboard; empty session -> the upload prompt stays.
     await waitFor(() => expect(window.location.hash).toBe(''));
     expect(screen.getByText('Choose File')).toBeInTheDocument();
+  });
+
+  it('keeps the existing dashboard when the user declines a shared link', async () => {
+    saveData([{ x: 1 }]);
+    saveDashboard('My Existing Dash', '', [], []);
+    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    const shared: DashboardState = {
+      data: [{ a: 1 }], widgets: [], layouts: [], analysis: null,
+      title: 'Shared Dash', description: '', dateFilter: null,
+    };
+    window.location.hash = `d=${await encodeDashboard(shared)}`;
+
+    renderDashboard();
+
+    await waitFor(() => expect(screen.getByText('My Existing Dash')).toBeInTheDocument());
+    expect(screen.queryByText('Shared Dash')).not.toBeInTheDocument();
+    confirmSpy.mockRestore();
+  });
+
+  it('loads the shared dashboard when the user confirms over an existing one', async () => {
+    saveData([{ x: 1 }]);
+    saveDashboard('My Existing Dash', '', [], []);
+    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const shared: DashboardState = {
+      data: [{ a: 1 }], widgets: [], layouts: [], analysis: null,
+      title: 'Shared Dash', description: '', dateFilter: null,
+    };
+    window.location.hash = `d=${await encodeDashboard(shared)}`;
+
+    renderDashboard();
+
+    await waitFor(() => expect(screen.getByText('Shared Dash')).toBeInTheDocument());
+    confirmSpy.mockRestore();
   });
 
   it('copies a share link to the clipboard from the toolbar', async () => {

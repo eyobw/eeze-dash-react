@@ -206,7 +206,18 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
       void decodeDashboard(hash.slice(3)).then((payload) => {
         if (cancelled) return;
         if (payload) {
-          importDashboard(payload);
+          // A shared link replaces the dashboard. Confirm first only if the
+          // recipient already has a non-empty dashboard, to avoid clobbering it.
+          const session = restoreSession();
+          const hasExisting = !!session.data && session.data.length > 0;
+          if (
+            hasExisting &&
+            !window.confirm('Open the shared dashboard? This replaces your current dashboard.')
+          ) {
+            restoreFromSession();
+          } else {
+            importDashboard(payload);
+          }
         } else {
           restoreFromSession();
         }

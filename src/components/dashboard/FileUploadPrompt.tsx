@@ -8,7 +8,7 @@ export default function FileUploadPrompt() {
   return (
     <div className="flex items-center justify-center min-h-[60vh]">
       <div className="bg-gray-100 rounded-lg p-12 text-center max-w-2xl mx-auto">
-        <h1 className="text-4xl font-bold mb-4 font-montserrat">Customizable-Dash</h1>
+        <h1 className="text-4xl font-bold mb-4 font-montserrat">eeze-Dash</h1>
         <p className="text-lg text-gray-600 mb-8">
           Upload your data in JSON, CSV, TSV, or NDJSON format and create your own dashboard
         </p>
