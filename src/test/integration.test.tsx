@@ -257,12 +257,10 @@ describe('Integration: About Page', () => {
       </MemoryRouter>
     );
 
-    expect(screen.getByText('Customizable Dash App')).toBeInTheDocument();
-    expect(screen.getByText(/browser based client side dashboard/)).toBeInTheDocument();
-    expect(screen.getByText(/JSON, CSV, TSV, or NDJSON/)).toBeInTheDocument();
+    expect(screen.getByText('eeze-Dash')).toBeInTheDocument();
+    expect(screen.getByText(/nothing is uploaded to a server/)).toBeInTheDocument();
+    expect(screen.getByText('Getting started')).toBeInTheDocument();
     expect(screen.getByText('What you can do')).toBeInTheDocument();
-    expect(screen.getByText('npm install')).toBeInTheDocument();
-    expect(screen.getByText('npm run dev')).toBeInTheDocument();
   });
 });
 
@@ -314,7 +312,7 @@ describe('Integration: Routing', () => {
         <AboutPage />
       </MemoryRouter>
     );
-    expect(screen.getByText('Customizable Dash App')).toBeInTheDocument();
+    expect(screen.getByText('eeze-Dash')).toBeInTheDocument();
   });
 });
 
