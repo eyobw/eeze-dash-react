@@ -13,6 +13,7 @@ export function useFileUpload(onLoad: (data: Record<string, unknown>[]) => void)
       const file = e.target.files?.[0];
       if (!file) return;
 
+      setError(null);
       const reader = new FileReader();
       reader.onload = () => {
         const result = parseDataFile(file.name, String(reader.result));
