@@ -342,6 +342,31 @@ describe('Integration: Note widget', () => {
   });
 });
 
+describe('Integration: Import dashboard', () => {
+  it('restores a dashboard from an imported JSON file', async () => {
+    const { container } = renderDashboard();
+    uploadFile(container); // get into the dashboard view first
+
+    await waitFor(() => expect(screen.getByLabelText('Import dashboard file')).toBeInTheDocument());
+
+    const dashboard = {
+      version: 1,
+      title: 'Imported Board',
+      description: 'imported notes',
+      widgets: [{ id: 'w1', config: { type: 'pieChart', column: 'gender' } }],
+      layouts: [{ i: 'w1', x: 0, y: 0, w: 2, h: 2 }],
+      data: sampleData,
+    };
+    const file = new File([JSON.stringify(dashboard)], 'board.json', { type: 'application/json' });
+    fireEvent.change(screen.getByLabelText('Import dashboard file'), { target: { files: [file] } });
+
+    await waitFor(() => {
+      expect(screen.getByText('Imported Board')).toBeInTheDocument();
+      expect(screen.getByText('Pie Chart for gender')).toBeInTheDocument();
+    });
+  });
+});
+
 describe('Integration: Rename chart', () => {
   it('keeps a custom title after editing the chart config', async () => {
     const { container } = renderDashboard();

@@ -11,6 +11,7 @@ import type {
   DashboardAction,
   LayoutItem,
   WidgetConfig,
+  DashboardRestorePayload,
 } from '@/types';
 import { analyzeColumns } from '@/utils/dataAnalysis';
 import { useDashboardPersistence, useAutoSave } from '@/hooks/useDashboardPersistence';
@@ -97,6 +98,7 @@ interface DashboardContextValue {
   clearDashboard: () => void;
   setDashboardTitle: (title: string) => void;
   setDashboardDescription: (description: string) => void;
+  importDashboard: (payload: DashboardRestorePayload) => void;
 }
 
 const DashboardContext = createContext<DashboardContextValue | null>(null);
@@ -167,6 +169,14 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
     dispatch({ type: 'SET_DASHBOARD_DESCRIPTION', payload: description });
   }, []);
 
+  const importDashboard = useCallback(
+    (payload: DashboardRestorePayload) => {
+      persistData(payload.data);
+      dispatch({ type: 'RESTORE_DASHBOARD', payload });
+    },
+    [persistData]
+  );
+
   return (
     <DashboardContext.Provider
       value={{
@@ -181,6 +191,7 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
         clearDashboard,
         setDashboardTitle,
         setDashboardDescription,
+        importDashboard,
       }}
     >
       {children}

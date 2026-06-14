@@ -1,13 +1,16 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { useDashboard } from '@/context/DashboardContext';
 import Sidebar from '@/components/layout/Sidebar';
 import PageLayout from '@/components/layout/PageLayout';
 import FileUploadPrompt from './FileUploadPrompt';
 import DashboardGrid from './DashboardGrid';
+import DashboardToolbar from './DashboardToolbar';
 import DataTable from '@/components/table/DataTable';
 import ConfigModal from '@/components/modals/ConfigModal';
 import DeleteDashboardModal from '@/components/modals/DeleteDashboardModal';
 import InlineEdit from '@/components/common/InlineEdit';
+import { serializeDashboard, parseDashboardFile, dashboardSlug } from '@/utils/dashboardFile';
+import { downloadText } from '@/utils/download';
 import type { ChartType, ChartConfig } from '@/types';
 
 export default function DashboardPage() {
@@ -21,6 +24,7 @@ export default function DashboardPage() {
     clearDashboard,
     setDashboardTitle,
     setDashboardDescription,
+    importDashboard,
   } = useDashboard();
 
   const [sidebarOpen, setSidebarOpen] = useState(true);
@@ -28,6 +32,8 @@ export default function DashboardPage() {
   const [configType, setConfigType] = useState<ChartType | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  const [importError, setImportError] = useState<string | null>(null);
+  const exportRef = useRef<HTMLDivElement>(null);
 
   const editingWidget = editingId ? state.widgets.find((w) => w.id === editingId) ?? null : null;
 
@@ -54,6 +60,24 @@ export default function DashboardPage() {
     else addWidget(config);
   };
 
+  const handleExportJson = () => {
+    downloadText(`${dashboardSlug(state.title)}.json`, serializeDashboard(state), 'application/json');
+  };
+
+  const handleImportFile = (file: File) => {
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = parseDashboardFile(String(reader.result));
+      if (result.ok) {
+        importDashboard(result.payload);
+        setImportError(null);
+      } else {
+        setImportError(result.error);
+      }
+    };
+    reader.readAsText(file);
+  };
+
   if (!state.data || !state.analysis) {
     return <FileUploadPrompt />;
   }
@@ -72,39 +96,40 @@ export default function DashboardPage() {
       <PageLayout sidebarOpen={sidebarOpen}>
         {activeTab === 'dashboard' && (
           <>
-            <InlineEdit
-              value={state.title}
-              onCommit={setDashboardTitle}
-              ariaLabel="Dashboard title"
-              placeholder="Untitled dashboard"
-              displayClassName="text-xl font-semibold mb-1 block cursor-text"
-              inputClassName="text-xl font-semibold mb-1 block w-full border rounded px-1"
+            <DashboardToolbar
+              onExportJson={handleExportJson}
+              onImportFile={handleImportFile}
+              onClear={() => setDeleteOpen(true)}
+              importError={importError}
             />
-            <InlineEdit
-              value={state.description}
-              onCommit={setDashboardDescription}
-              ariaLabel="Dashboard description"
-              multiline
-              placeholder="Add notes…"
-              displayClassName="text-sm text-gray-600 mb-3 block cursor-text whitespace-pre-wrap"
-              inputClassName="text-sm text-gray-600 mb-3 block w-full border rounded px-1"
-            />
-            <button
-              onClick={() => setDeleteOpen(true)}
-              className="mb-4 px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
-            >
-              Clear Dashboard
-            </button>
-
-            <DashboardGrid
-              widgets={state.widgets}
-              layouts={state.layouts}
-              onLayoutChange={updateLayouts}
-              onRemoveWidget={removeWidget}
-              onEditWidget={openEdit}
-              onRenameWidget={renameWidget}
-              onUpdateNote={(id, text) => updateWidget(id, { type: 'note', text })}
-            />
+            <div ref={exportRef} className="bg-white">
+              <InlineEdit
+                value={state.title}
+                onCommit={setDashboardTitle}
+                ariaLabel="Dashboard title"
+                placeholder="Untitled dashboard"
+                displayClassName="text-xl font-semibold mb-1 block cursor-text"
+                inputClassName="text-xl font-semibold mb-1 block w-full border rounded px-1"
+              />
+              <InlineEdit
+                value={state.description}
+                onCommit={setDashboardDescription}
+                ariaLabel="Dashboard description"
+                multiline
+                placeholder="Add notes…"
+                displayClassName="text-sm text-gray-600 mb-3 block cursor-text whitespace-pre-wrap"
+                inputClassName="text-sm text-gray-600 mb-3 block w-full border rounded px-1"
+              />
+              <DashboardGrid
+                widgets={state.widgets}
+                layouts={state.layouts}
+                onLayoutChange={updateLayouts}
+                onRemoveWidget={removeWidget}
+                onEditWidget={openEdit}
+                onRenameWidget={renameWidget}
+                onUpdateNote={(id, text) => updateWidget(id, { type: 'note', text })}
+              />
+            </div>
           </>
         )}
 
