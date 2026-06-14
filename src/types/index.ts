@@ -109,6 +109,12 @@ export interface LayoutItem {
   h: number;
 }
 
+export interface DateFilter {
+  column: string;
+  start: string; // 'YYYY-MM-DD' or '' (unbounded)
+  end: string;   // 'YYYY-MM-DD' or '' (unbounded)
+}
+
 export interface DatasetAnalysis {
   columns: string[];
   numericColumns: string[];

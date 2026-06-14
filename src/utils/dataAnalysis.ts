@@ -1,4 +1,4 @@
-import type { DatasetAnalysis, FrequencyDatum, MultiBarSeries, LineSeries, BoxPlotQuartiles, BoxPlotDatum, ScatterDatum, BubbleDatum, RadarDatum, BucketUnit, Measure } from '@/types';
+import type { DatasetAnalysis, DateFilter, FrequencyDatum, MultiBarSeries, LineSeries, BoxPlotQuartiles, BoxPlotDatum, ScatterDatum, BubbleDatum, RadarDatum, BucketUnit, Measure } from '@/types';
 import { isDateColumn, parseDateColumn } from '@/utils/dateParsing';
 
 /**
@@ -249,6 +249,31 @@ export function radarChartDataGenerator(
         : 0;
     }
     return datum;
+  });
+}
+
+const DAY_MS = 86_400_000;
+
+/**
+ * Filter rows to a date window on one column. No-op when the filter is null,
+ * has no column, or has no bounds. The end day is inclusive (`< end + 1 day`);
+ * rows whose date doesn't parse are dropped while a filter is active.
+ */
+export function applyDateRangeFilter(
+  data: Record<string, unknown>[],
+  filter: DateFilter | null
+): Record<string, unknown>[] {
+  if (!filter || filter.column === '' || (filter.start === '' && filter.end === '')) {
+    return data;
+  }
+  const startTs = filter.start ? parseDateColumn([filter.start])[0] : null;
+  const endTs = filter.end ? parseDateColumn([filter.end])[0] : null;
+  const lo = startTs !== null ? startTs : -Infinity;
+  const hi = endTs !== null ? endTs + DAY_MS : Infinity;
+  const timestamps = parseDateColumn(data.map((row) => row[filter.column]));
+  return data.filter((_, i) => {
+    const t = timestamps[i];
+    return t !== null && t >= lo && t < hi;
   });
 }
 
