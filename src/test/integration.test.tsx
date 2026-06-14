@@ -178,7 +178,8 @@ describe('Integration: Histogram via ConfigModal', () => {
 
     await waitFor(() => expect(screen.getByText('age')).toBeInTheDocument());
     const radio = screen.getByText('age').closest('label')?.querySelector('input');
-    if (radio) fireEvent.click(radio);
+    expect(radio).toBeTruthy();
+    fireEvent.click(radio!);
 
     fireEvent.click(screen.getByText('Draw'));
 

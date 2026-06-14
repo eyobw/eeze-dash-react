@@ -195,6 +195,15 @@ describe('histogramData', () => {
   it('drops non-numeric values and returns [] when none remain', () => {
     expect(histogramData([{ x: 'a' }, { x: 'b' }], 'x', 5)).toEqual([]);
   });
+
+  it('falls back to 10 buckets for a non-integer or non-positive bin count', () => {
+    const rows = [0, 1, 2, 9, 10].map((v) => ({ x: v }));
+    for (const bad of [0, -1, NaN, Infinity]) {
+      expect(histogramData(rows, 'x', bad)).toHaveLength(10);
+    }
+    // A fractional bin count is floored, not rejected.
+    expect(histogramData(rows, 'x', 2.5)).toHaveLength(2);
+  });
 });
 
 describe('bubbleData', () => {

@@ -260,13 +260,16 @@ export function boxPlotData(
 /**
  * Bin a numeric column into `bins` equal-width buckets, returning the count per
  * bucket (including empty buckets) as frequency data. The maximum value falls in
- * the last bucket; all-equal values collapse to a single bucket.
+ * the last bucket; all-equal values collapse to a single bucket. A `bins` value
+ * that is not a finite integer >= 1 (e.g. from a hand-edited imported dashboard)
+ * falls back to 10.
  */
 export function histogramData(
   data: Record<string, unknown>[],
   column: string,
   bins: number
 ): FrequencyDatum[] {
+  const binCount = Number.isFinite(bins) && bins >= 1 ? Math.floor(bins) : 10;
   const values = data.map((row) => Number(row[column])).filter((v) => !isNaN(v));
   if (values.length === 0) return [];
 
@@ -282,10 +285,10 @@ export function histogramData(
     return [{ key: fmt(min), value: values.length }];
   }
 
-  const width = (max - min) / bins;
-  const counts = new Array<number>(bins).fill(0);
+  const width = (max - min) / binCount;
+  const counts = new Array<number>(binCount).fill(0);
   for (const v of values) {
-    const idx = v === max ? bins - 1 : Math.floor((v - min) / width);
+    const idx = v === max ? binCount - 1 : Math.floor((v - min) / width);
     counts[idx] += 1;
   }
 
