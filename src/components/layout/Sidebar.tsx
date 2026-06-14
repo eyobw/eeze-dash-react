@@ -1,5 +1,7 @@
 import { CHART_TYPES, type ChartType } from '@/types';
 import { chartRegistry } from '@/charts/chartRegistry';
+import { LayoutDashboard, Table, StickyNote, Menu, PanelLeftClose, type LucideIcon } from 'lucide-react';
+import { chartIcons } from './chartIcons';
 
 interface SidebarProps {
   open: boolean;
@@ -10,8 +12,32 @@ interface SidebarProps {
   onTabChange: (tab: 'dashboard' | 'table') => void;
 }
 
-const btnClass =
-  'w-full text-white text-left text-[15px] leading-10 pl-6 bg-transparent border-none hover:border-l-[3px] hover:border-l-[#e99d1a] hover:cursor-pointer';
+interface ItemProps {
+  open: boolean;
+  icon: LucideIcon;
+  label: string;
+  active?: boolean;
+  onClick: () => void;
+}
+
+function SidebarItem({ open, icon: Icon, label, active = false, onClick }: ItemProps) {
+  return (
+    <li className="h-10">
+      <button
+        type="button"
+        onClick={onClick}
+        aria-label={label}
+        title={open ? undefined : label}
+        className={`flex h-10 w-full items-center border-l-[3px] bg-transparent text-[15px] text-white hover:cursor-pointer hover:border-l-[#e99d1a] ${
+          active ? 'border-l-[#e99d1a]' : 'border-l-transparent'
+        } ${open ? 'justify-start gap-3 px-5' : 'justify-center px-0'}`}
+      >
+        <Icon size={20} aria-hidden="true" className="shrink-0" />
+        {open && <span className="truncate">{label}</span>}
+      </button>
+    </li>
+  );
+}
 
 export default function Sidebar({
   open,
@@ -22,68 +48,53 @@ export default function Sidebar({
   onTabChange,
 }: SidebarProps) {
   return (
-    <div
-      className={`fixed top-14 left-0 h-full z-50 transition-all duration-400 ease-in-out ${
+    <nav
+      className={`fixed bottom-0 left-0 top-14 z-50 overflow-hidden transition-[width] duration-300 ease-in-out ${
         open ? 'w-[250px]' : 'w-[70px]'
       }`}
       style={{ background: '#7C4D4D' }}
     >
-      <ul className="list-none p-0 m-0 overflow-x-hidden overflow-y-auto">
-        {/* Header */}
+      <ul className="m-0 h-full list-none overflow-x-hidden overflow-y-auto p-0">
         <li className="h-[65px]">
           <button
+            type="button"
             onClick={onToggle}
-            className="w-full text-white text-left text-lg leading-[60px] pl-5 hover:cursor-pointer bg-transparent border-none"
-            style={{ width: 250 }}
-          >
-            Dashboard
-            <span className="float-right pr-7 leading-[60px] text-lg">
-              {open ? '\u2190' : '\u2192'}
-            </span>
-          </button>
-        </li>
-
-        {/* Dashboard tab */}
-        <li className="h-10">
-          <button
-            onClick={() => onTabChange('dashboard')}
-            className={`${btnClass} ${
-              activeTab === 'dashboard' ? 'border-l-[3px] border-l-[#e99d1a]' : ''
+            aria-label={open ? 'Collapse sidebar' : 'Expand sidebar'}
+            className={`flex h-[65px] w-full items-center bg-transparent text-white hover:cursor-pointer ${
+              open ? 'justify-start px-5' : 'justify-center px-0'
             }`}
-            style={{ width: 250 }}
           >
-            Dashboard
+            {open ? <PanelLeftClose size={24} aria-hidden="true" /> : <Menu size={24} aria-hidden="true" />}
           </button>
         </li>
 
-        {/* Table tab */}
-        <li className="h-10">
-          <button
-            onClick={() => onTabChange('table')}
-            className={`${btnClass} ${
-              activeTab === 'table' ? 'border-l-[3px] border-l-[#e99d1a]' : ''
-            }`}
-            style={{ width: 250 }}
-          >
-            Tables
-          </button>
-        </li>
+        <SidebarItem
+          open={open}
+          icon={LayoutDashboard}
+          label="Dashboard"
+          active={activeTab === 'dashboard'}
+          onClick={() => onTabChange('dashboard')}
+        />
+        <SidebarItem
+          open={open}
+          icon={Table}
+          label="Tables"
+          active={activeTab === 'table'}
+          onClick={() => onTabChange('table')}
+        />
 
-        {/* Chart creation buttons */}
         {CHART_TYPES.map((type) => (
-          <li className="h-10" key={type}>
-            <button onClick={() => onOpenChart(type)} className={btnClass} style={{ width: 250 }}>
-              {chartRegistry[type].label}
-            </button>
-          </li>
+          <SidebarItem
+            key={type}
+            open={open}
+            icon={chartIcons[type]}
+            label={chartRegistry[type].label}
+            onClick={() => onOpenChart(type)}
+          />
         ))}
 
-        <li className="h-10">
-          <button type="button" onClick={onAddNote} className={btnClass} style={{ width: 250 }}>
-            Add note
-          </button>
-        </li>
+        <SidebarItem open={open} icon={StickyNote} label="Add note" onClick={onAddNote} />
       </ul>
-    </div>
+    </nav>
   );
 }

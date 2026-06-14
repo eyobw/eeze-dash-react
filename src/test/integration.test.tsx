@@ -54,8 +54,8 @@ describe('Integration: Upload Flow', () => {
     uploadFile(container);
 
     await waitFor(() => {
-      // "Dashboard" appears in the sidebar header and the sidebar tab
-      expect(screen.getAllByText('Dashboard').length).toBeGreaterThanOrEqual(2);
+      // The prompt is replaced by the sidebar (Dashboard tab) and the toolbar.
+      expect(screen.getByRole('button', { name: 'Dashboard' })).toBeInTheDocument();
       expect(screen.getByText('Clear Dashboard')).toBeInTheDocument();
     });
   });
