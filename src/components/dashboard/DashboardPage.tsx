@@ -75,6 +75,7 @@ export default function DashboardPage() {
         setImportError(result.error);
       }
     };
+    reader.onerror = () => setImportError('Failed to read file.');
     reader.readAsText(file);
   };
 
