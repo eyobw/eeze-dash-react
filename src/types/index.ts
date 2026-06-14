@@ -1,3 +1,6 @@
+export type BucketUnit = 'none' | 'day' | 'month' | 'year';
+export type Measure = 'count' | 'sum' | 'avg';
+
 export const CHART_TYPES = [
   'lineChart',
   'areaChart',

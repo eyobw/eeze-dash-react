@@ -1,4 +1,4 @@
-import type { DatasetAnalysis, FrequencyDatum, MultiBarSeries, LineSeries, BoxPlotQuartiles, BoxPlotDatum, ScatterDatum, BubbleDatum, RadarDatum } from '@/types';
+import type { DatasetAnalysis, FrequencyDatum, MultiBarSeries, LineSeries, BoxPlotQuartiles, BoxPlotDatum, ScatterDatum, BubbleDatum, RadarDatum, BucketUnit, Measure } from '@/types';
 import { isDateColumn, parseDateColumn } from '@/utils/dateParsing';
 
 /**
@@ -323,6 +323,53 @@ export function histogramData(
   return counts.map((count, i) => ({
     key: `${fmt(min + i * width)} to ${fmt(min + (i + 1) * width)}`,
     value: count,
+  }));
+}
+
+function bucketStart(ms: number, unit: Exclude<BucketUnit, 'none'>): number {
+  const d = new Date(ms);
+  const year = d.getUTCFullYear();
+  if (unit === 'year') return Date.UTC(year, 0, 1);
+  if (unit === 'month') return Date.UTC(year, d.getUTCMonth(), 1);
+  return Date.UTC(year, d.getUTCMonth(), d.getUTCDate());
+}
+
+/**
+ * Group rows of a date X column into Day/Month/Year buckets and aggregate a
+ * measure per bucket. Returns line series with a numeric (epoch-ms) bucket-start
+ * x so the chart renders them on the time axis. `count` ignores `yColumns` and
+ * returns a single series; `sum`/`avg` return one series per Y column.
+ */
+export function bucketedDateSeries(
+  data: Record<string, unknown>[],
+  xColumn: string,
+  yColumns: string[],
+  unit: Exclude<BucketUnit, 'none'>,
+  measure: Measure,
+  maxRows: number
+): LineSeries[] {
+  const timestamps = parseDateColumn(data.map((row) => row[xColumn]));
+  const groups = new Map<number, Record<string, unknown>[]>();
+  for (let i = 0; i < data.length; i++) {
+    const t = timestamps[i];
+    if (t === null) continue;
+    const key = bucketStart(t, unit);
+    const existing = groups.get(key);
+    if (existing) existing.push(data[i]);
+    else groups.set(key, [data[i]]);
+  }
+
+  const entries = [...groups.entries()].sort((a, b) => a[0] - b[0]).slice(0, maxRows);
+
+  if (measure === 'count') {
+    return [{ key: 'count', values: entries.map(([k, rows]) => ({ x: k, y: rows.length })) }];
+  }
+  return yColumns.map((col) => ({
+    key: col,
+    values: entries.map(([k, rows]) => {
+      const sum = rows.reduce((acc, r) => acc + (Number(r[col]) || 0), 0);
+      return { x: k, y: measure === 'avg' ? sum / rows.length : sum };
+    }),
   }));
 }
 
