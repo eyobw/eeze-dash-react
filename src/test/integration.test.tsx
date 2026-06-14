@@ -168,6 +168,27 @@ describe('Integration: Pie Chart via ConfigModal', () => {
   });
 });
 
+describe('Integration: Histogram via ConfigModal', () => {
+  it('creates a histogram widget for a selected numeric column', async () => {
+    const { container } = renderDashboard();
+    uploadFile(container);
+
+    await waitFor(() => expect(screen.getByText('Histogram')).toBeInTheDocument());
+    fireEvent.click(screen.getByText('Histogram'));
+
+    await waitFor(() => expect(screen.getByText('age')).toBeInTheDocument());
+    const radio = screen.getByText('age').closest('label')?.querySelector('input');
+    expect(radio).toBeTruthy();
+    fireEvent.click(radio!);
+
+    fireEvent.click(screen.getByText('Draw'));
+
+    await waitFor(() => {
+      expect(screen.getByText('Histogram of age')).toBeInTheDocument();
+    });
+  });
+});
+
 describe('Integration: Box Plot via ConfigModal', () => {
   it('creates a box plot widget', async () => {
     const { container } = renderDashboard();

@@ -63,6 +63,46 @@ describe('deriveChartData (golden — matches old baked output)', () => {
     ]);
   });
 
+  it('donut produces frequency data', () => {
+    const data = deriveChartData(sampleData, { type: 'donut', column: 'gender' });
+    expect(data).toEqual([
+      { key: 'F', value: 2 },
+      { key: 'M', value: 2 },
+    ]);
+  });
+
+  it('treemap produces frequency data', () => {
+    const data = deriveChartData(sampleData, { type: 'treemap', column: 'gender' });
+    expect(data).toEqual([
+      { key: 'F', value: 2 },
+      { key: 'M', value: 2 },
+    ]);
+  });
+
+  it('histogram bins a numeric column', () => {
+    const data = deriveChartData(sampleData, { type: 'histogram', column: 'age', bins: 2 });
+    // ages 30, 25, 35, 28 -> min 25, max 35, width 5: [25,30) and [30,35]
+    expect(data).toEqual([
+      { key: '25 to 30', value: 2 },
+      { key: '30 to 35', value: 2 },
+    ]);
+  });
+
+  it('bubble maps three numeric columns to x/y/z', () => {
+    const data = deriveChartData(sampleData, {
+      type: 'bubble',
+      xColumn: 'age',
+      yColumn: 'score',
+      sizeColumn: 'age',
+    });
+    expect(data).toEqual([
+      { x: 30, y: 90, z: 30 },
+      { x: 25, y: 85, z: 25 },
+      { x: 35, y: 92, z: 35 },
+      { x: 28, y: 78, z: 28 },
+    ]);
+  });
+
   it('multi bar equals nestMultiBarGraphData output', () => {
     const data = deriveChartData(sampleData, {
       type: 'multiBarChart',

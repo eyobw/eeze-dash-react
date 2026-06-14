@@ -8,6 +8,8 @@ import {
   getQuartiles,
   applyFilter,
   boxPlotData,
+  histogramData,
+  bubbleData,
 } from './dataAnalysis';
 
 const sampleData = [
@@ -172,5 +174,48 @@ describe('boxPlotData', () => {
     const result = boxPlotData(rows, ['x']);
     const expected = getQuartiles([1, 2, 3].sort((a, b) => a - b), 'x');
     expect(result[0]).toEqual(expected);
+  });
+});
+
+describe('histogramData', () => {
+  it('bins values into equal-width buckets, including empty ones', () => {
+    const rows = [0, 1, 2, 9, 10].map((v) => ({ x: v }));
+    const result = histogramData(rows, 'x', 5);
+    expect(result).toHaveLength(5);
+    expect(result.map((d) => d.value)).toEqual([2, 1, 0, 0, 2]);
+    expect(result[0].key).toBe('0 to 2');
+    expect(result[4].key).toBe('8 to 10');
+  });
+
+  it('returns a single bucket when all values are equal', () => {
+    const rows = [{ x: 5 }, { x: 5 }, { x: 5 }];
+    expect(histogramData(rows, 'x', 5)).toEqual([{ key: '5', value: 3 }]);
+  });
+
+  it('drops non-numeric values and returns [] when none remain', () => {
+    expect(histogramData([{ x: 'a' }, { x: 'b' }], 'x', 5)).toEqual([]);
+  });
+
+  it('falls back to 10 buckets for a non-integer or non-positive bin count', () => {
+    const rows = [0, 1, 2, 9, 10].map((v) => ({ x: v }));
+    for (const bad of [0, -1, NaN, Infinity]) {
+      expect(histogramData(rows, 'x', bad)).toHaveLength(10);
+    }
+    // A fractional bin count is floored, not rejected.
+    expect(histogramData(rows, 'x', 2.5)).toHaveLength(2);
+  });
+});
+
+describe('bubbleData', () => {
+  it('maps three numeric columns to x/y/z and drops rows with a non-numeric value', () => {
+    const rows = [
+      { a: 1, b: 2, c: 3 },
+      { a: 4, b: 5, c: 'x' },
+      { a: 6, b: 7, c: 8 },
+    ];
+    expect(bubbleData(rows, 'a', 'b', 'c')).toEqual([
+      { x: 1, y: 2, z: 3 },
+      { x: 6, y: 7, z: 8 },
+    ]);
   });
 });

@@ -1,4 +1,4 @@
-import type { DatasetAnalysis, FrequencyDatum, MultiBarSeries, LineSeries, BoxPlotQuartiles, BoxPlotDatum, ScatterDatum, RadarDatum } from '@/types';
+import type { DatasetAnalysis, FrequencyDatum, MultiBarSeries, LineSeries, BoxPlotQuartiles, BoxPlotDatum, ScatterDatum, BubbleDatum, RadarDatum } from '@/types';
 
 /**
  * Analyze columns of a dataset to determine which columns are suitable
@@ -255,4 +255,64 @@ export function boxPlotData(
       .sort((a, b) => a - b);
     return getQuartiles(values, col);
   });
+}
+
+/**
+ * Bin a numeric column into `bins` equal-width buckets, returning the count per
+ * bucket (including empty buckets) as frequency data. The maximum value falls in
+ * the last bucket; all-equal values collapse to a single bucket. A `bins` value
+ * that is not a finite integer >= 1 (e.g. from a hand-edited imported dashboard)
+ * falls back to 10.
+ */
+export function histogramData(
+  data: Record<string, unknown>[],
+  column: string,
+  bins: number
+): FrequencyDatum[] {
+  const binCount = Number.isFinite(bins) && bins >= 1 ? Math.floor(bins) : 10;
+  const values = data.map((row) => Number(row[column])).filter((v) => !isNaN(v));
+  if (values.length === 0) return [];
+
+  let min = values[0];
+  let max = values[0];
+  for (const v of values) {
+    if (v < min) min = v;
+    if (v > max) max = v;
+  }
+
+  const fmt = (n: number) => String(Number(n.toFixed(2)));
+  if (min === max) {
+    return [{ key: fmt(min), value: values.length }];
+  }
+
+  const width = (max - min) / binCount;
+  const counts = new Array<number>(binCount).fill(0);
+  for (const v of values) {
+    const idx = v === max ? binCount - 1 : Math.floor((v - min) / width);
+    counts[idx] += 1;
+  }
+
+  return counts.map((count, i) => ({
+    key: `${fmt(min + i * width)} to ${fmt(min + (i + 1) * width)}`,
+    value: count,
+  }));
+}
+
+/**
+ * Build bubble-chart data from three numeric columns (x, y, and point size).
+ * Rows where any of the three is non-numeric are dropped.
+ */
+export function bubbleData(
+  data: Record<string, unknown>[],
+  xColumn: string,
+  yColumn: string,
+  sizeColumn: string
+): BubbleDatum[] {
+  return data
+    .map((row) => ({
+      x: Number(row[xColumn]),
+      y: Number(row[yColumn]),
+      z: Number(row[sizeColumn]),
+    }))
+    .filter((d) => !isNaN(d.x) && !isNaN(d.y) && !isNaN(d.z));
 }

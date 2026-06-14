@@ -9,6 +9,7 @@ import type {
   MultiBarSeries,
   FrequencyDatum,
   ScatterDatum,
+  BubbleDatum,
   RadarDatum,
   BoxPlotDatum,
 } from '@/types';
@@ -21,6 +22,8 @@ import {
   scatterPlotDataGenerator,
   applyFilter,
   boxPlotData,
+  histogramData,
+  bubbleData,
 } from '@/utils/dataAnalysis';
 import DiscreteBarChart from '@/components/charts/DiscreteBarChart';
 import PieChartWidget from '@/components/charts/PieChartWidget';
@@ -32,6 +35,10 @@ import ScatterPlotWidget from '@/components/charts/ScatterPlotWidget';
 import HorizontalBarChart from '@/components/charts/HorizontalBarChart';
 import RadarChartWidget from '@/components/charts/RadarChartWidget';
 import StackedBarChart from '@/components/charts/StackedBarChart';
+import DonutChart from '@/components/charts/DonutChart';
+import TreemapChart from '@/components/charts/TreemapChart';
+import HistogramChart from '@/components/charts/HistogramChart';
+import BubbleChart from '@/components/charts/BubbleChart';
 
 export type Row = Record<string, unknown>;
 type ConfigOf<T extends ChartType> = Extract<WidgetConfig, { type: T }>;
@@ -227,6 +234,54 @@ export const chartRegistry: { [T in ChartType]: ChartDef<T> } = {
     defaults: () => ({ numericColumns: [] }),
     validate: (c) => c.numericColumns.length >= 1,
     makeName: () => 'Box Plot',
+  },
+  donut: {
+    type: 'donut',
+    label: 'Donut',
+    transform: (rows, c) => findRow(rows, c.column),
+    Component: ({ data }) => <DonutChart data={data as FrequencyDatum[]} />,
+    fields: [{ key: 'column', label: 'Column', kind: 'single', source: 'barPieColumns' }],
+    defaults: (a) => ({ column: a.barPieColumns[0] ?? '' }),
+    validate: (c) => c.column !== '',
+    makeName: (c) => `Donut Chart for ${c.column}`,
+  },
+  treemap: {
+    type: 'treemap',
+    label: 'Treemap',
+    transform: (rows, c) => findRow(rows, c.column),
+    Component: ({ data }) => <TreemapChart data={data as FrequencyDatum[]} />,
+    fields: [{ key: 'column', label: 'Column', kind: 'single', source: 'barPieColumns' }],
+    defaults: (a) => ({ column: a.barPieColumns[0] ?? '' }),
+    validate: (c) => c.column !== '',
+    makeName: (c) => `Treemap of ${c.column}`,
+  },
+  histogram: {
+    type: 'histogram',
+    label: 'Histogram',
+    transform: (rows, c) => histogramData(rows, c.column, c.bins),
+    Component: ({ data }) => <HistogramChart data={data as FrequencyDatum[]} />,
+    fields: [{ key: 'column', label: 'Numeric column', kind: 'single', source: 'numericColumns' }],
+    defaults: (a) => ({ column: a.numericColumns[0] ?? '', bins: 10 }),
+    validate: (c) => c.column !== '',
+    makeName: (c) => `Histogram of ${c.column}`,
+  },
+  bubble: {
+    type: 'bubble',
+    label: 'Bubble',
+    transform: (rows, c) => bubbleData(rows, c.xColumn, c.yColumn, c.sizeColumn),
+    Component: ({ data }) => <BubbleChart data={data as BubbleDatum[]} />,
+    fields: [
+      { key: 'xColumn', label: 'X Axis (numeric)', kind: 'single', source: 'numericColumns' },
+      { key: 'yColumn', label: 'Y Axis (numeric)', kind: 'single', source: 'numericColumns' },
+      { key: 'sizeColumn', label: 'Size (numeric)', kind: 'single', source: 'numericColumns' },
+    ],
+    defaults: (a) => ({
+      xColumn: a.numericColumns[0] ?? '',
+      yColumn: a.numericColumns[1] ?? '',
+      sizeColumn: a.numericColumns[2] ?? '',
+    }),
+    validate: (c) => c.xColumn !== '' && c.yColumn !== '' && c.sizeColumn !== '',
+    makeName: (c) => `Bubble: ${c.xColumn} vs ${c.yColumn}`,
   },
 };
 

@@ -9,6 +9,10 @@ export const CHART_TYPES = [
   'scatterPlot',
   'radarChart',
   'boxPlotChart',
+  'donut',
+  'treemap',
+  'histogram',
+  'bubble',
 ] as const;
 
 export type ChartType = (typeof CHART_TYPES)[number];
@@ -47,6 +51,12 @@ export interface ScatterDatum {
   y: number;
 }
 
+export interface BubbleDatum {
+  x: number;
+  y: number;
+  z: number;
+}
+
 export interface RadarDatum {
   subject: string;
   [series: string]: string | number;
@@ -63,6 +73,10 @@ export type WidgetConfig =
   | { type: 'scatterPlot'; xColumn: string; yColumn: string }
   | { type: 'radarChart'; numericColumns: string[]; groupColumn: string | null }
   | { type: 'boxPlotChart'; numericColumns: string[] }
+  | { type: 'donut'; column: string }
+  | { type: 'treemap'; column: string }
+  | { type: 'histogram'; column: string; bins: number }
+  | { type: 'bubble'; xColumn: string; yColumn: string; sizeColumn: string }
   | { type: 'note'; text: string };
 
 /** Chart configs only (every WidgetConfig except notes). */
@@ -75,6 +89,7 @@ export type ChartData =
   | LineSeries[]             // line, area
   | BoxPlotDatum[]           // box plot
   | ScatterDatum[]           // scatter plot
+  | BubbleDatum[]            // bubble
   | RadarDatum[];            // radar
 
 export interface Widget {
