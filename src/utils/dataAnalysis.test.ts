@@ -79,6 +79,11 @@ describe('analyzeColumns', () => {
   it('returns an empty dateColumns array for empty data', () => {
     expect(analyzeColumns([]).dateColumns).toEqual([]);
   });
+
+  it('does not flag a column whose values are all empty', () => {
+    const rows = [{ d: '' }, { d: '   ' }, { d: null }];
+    expect(analyzeColumns(rows).dateColumns).not.toContain('d');
+  });
 });
 
 describe('findRow', () => {

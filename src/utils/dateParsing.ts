@@ -16,6 +16,7 @@ const MONTHS: Record<string, number> = {
 
 const MONTH_NAMES = Object.keys(MONTHS).join('|');
 const ISO_DATETIME = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:?\d{2})?$/;
+const ISO_DATETIME_DATE = /^(\d{4})-(\d{2})-(\d{2})T/;
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
 const ISO_YEAR_MONTH = /^(\d{4})-(\d{2})$/;
 const SLASH = /^(\d{1,4})\/(\d{1,2})\/(\d{1,4})$/;
@@ -40,6 +41,10 @@ function localeOrder(): SlashOrder {
 
 function parseISO(s: string): number | null {
   if (ISO_DATETIME.test(s)) {
+    // Validate the calendar date first — new Date() rolls impossible days over
+    // (2026-02-30T.. -> Mar 2) instead of rejecting them.
+    const ymd = ISO_DATETIME_DATE.exec(s);
+    if (!ymd || buildUTC(+ymd[1], +ymd[2] - 1, +ymd[3]) === null) return null;
     const hasZone = /(Z|[+-]\d{2}:?\d{2})$/.test(s);
     const ms = new Date(hasZone ? s : `${s}Z`).getTime();
     return isNaN(ms) ? null : ms;

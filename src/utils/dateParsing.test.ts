@@ -11,6 +11,25 @@ describe('parseDateColumn — ISO 8601', () => {
   it('treats a zoneless ISO date-time as UTC (host-timezone independent)', () => {
     expect(parseDateColumn(['2026-06-14T10:30'])).toEqual([Date.UTC(2026, 5, 14, 10, 30)]);
   });
+
+  it('rejects an ISO date-time whose calendar date is impossible', () => {
+    // new Date() would roll these over to a wrong day; they must be null.
+    expect(parseDateColumn(['2026-02-30T10:30Z'])).toEqual([null]);
+    expect(parseDateColumn(['2026-04-31T00:00:00Z'])).toEqual([null]);
+    expect(parseDateColumn(['2026-02-29T00:00Z'])).toEqual([null]); // 2026 is not a leap year
+    // a valid date-time on the same shape still parses
+    expect(parseDateColumn(['2026-02-28T00:00Z'])).toEqual([Date.UTC(2026, 1, 28)]);
+  });
+});
+
+describe('parseDateColumn — mixed formats in one column', () => {
+  it('parses ISO, slash, and named-month together', () => {
+    expect(parseDateColumn(['2026-06-14', '2026/06/14', 'June 14, 2026'])).toEqual([
+      Date.UTC(2026, 5, 14),
+      Date.UTC(2026, 5, 14),
+      Date.UTC(2026, 5, 14),
+    ]);
+  });
 });
 
 describe('parseDateColumn — slash', () => {
