@@ -128,6 +128,32 @@ describe('deriveChartData (golden — matches old baked output)', () => {
     ]);
   });
 
+  it('line chart keeps a numeric non-date X categorical (stringified, row order)', () => {
+    const numericX = [
+      { year: 2021, v: 6 },
+      { year: 2020, v: 5 },
+      { year: 2022, v: 7 },
+    ];
+    const data = deriveChartData(numericX, {
+      type: 'lineChart',
+      xColumn: 'year',
+      yColumns: ['v'],
+      filter: {},
+      maxRows: 10,
+    });
+    // Not a date column -> categorical path: x stringified, NOT sorted.
+    expect(data).toEqual([
+      {
+        key: 'v',
+        values: [
+          { x: '2021', y: 6 },
+          { x: '2020', y: 5 },
+          { x: '2022', y: 7 },
+        ],
+      },
+    ]);
+  });
+
   it('multi bar equals nestMultiBarGraphData output', () => {
     const data = deriveChartData(sampleData, {
       type: 'multiBarChart',
