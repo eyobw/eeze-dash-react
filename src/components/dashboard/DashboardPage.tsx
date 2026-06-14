@@ -33,7 +33,7 @@ export default function DashboardPage() {
   const [configType, setConfigType] = useState<ChartType | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [deleteOpen, setDeleteOpen] = useState(false);
-  const [importError, setImportError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
   const exportRef = useRef<HTMLDivElement>(null);
 
   const editingWidget = editingId ? state.widgets.find((w) => w.id === editingId) ?? null : null;
@@ -66,11 +66,17 @@ export default function DashboardPage() {
   };
 
   const handleExportPng = () => {
-    if (exportRef.current) void exportPng(exportRef.current, `${dashboardSlug(state.title)}.png`);
+    if (!exportRef.current) return;
+    void exportPng(exportRef.current, `${dashboardSlug(state.title)}.png`).catch((e) =>
+      setError(e instanceof Error ? e.message : 'Image export failed.')
+    );
   };
 
   const handleExportPdf = () => {
-    if (exportRef.current) void exportPdf(exportRef.current, `${dashboardSlug(state.title)}.pdf`);
+    if (!exportRef.current) return;
+    void exportPdf(exportRef.current, `${dashboardSlug(state.title)}.pdf`).catch((e) =>
+      setError(e instanceof Error ? e.message : 'Image export failed.')
+    );
   };
 
   const handleImportFile = (file: File) => {
@@ -79,12 +85,12 @@ export default function DashboardPage() {
       const result = parseDashboardFile(String(reader.result));
       if (result.ok) {
         importDashboard(result.payload);
-        setImportError(null);
+        setError(null);
       } else {
-        setImportError(result.error);
+        setError(result.error);
       }
     };
-    reader.onerror = () => setImportError('Failed to read file.');
+    reader.onerror = () => setError('Failed to read file.');
     reader.readAsText(file);
   };
 
@@ -112,7 +118,7 @@ export default function DashboardPage() {
               onExportPng={handleExportPng}
               onExportPdf={handleExportPdf}
               onClear={() => setDeleteOpen(true)}
-              importError={importError}
+              error={error}
             />
             <div ref={exportRef} className="bg-white">
               <InlineEdit

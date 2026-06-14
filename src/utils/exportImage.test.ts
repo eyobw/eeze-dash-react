@@ -38,8 +38,14 @@ describe('exportPdf', () => {
     const node = fakeNode();
     await exportPdf(node, 'dash.pdf');
     expect(toPng).toHaveBeenCalledWith(node);
-    expect(jsPDFCtor).toHaveBeenCalled();
+    expect(jsPDFCtor).toHaveBeenCalledWith({ orientation: 'landscape', unit: 'px', format: [800, 400] });
     expect(addImage).toHaveBeenCalledWith('data:image/png;base64,AAAA', 'PNG', 0, 0, 800, 400);
     expect(save).toHaveBeenCalledWith('dash.pdf');
+  });
+
+  it('rejects when the node has no on-screen size', async () => {
+    const el = document.createElement('div'); // offsetWidth/offsetHeight default to 0 in jsdom
+    await expect(exportPdf(el, 'dash.pdf')).rejects.toThrow();
+    expect(toPng).not.toHaveBeenCalled();
   });
 });

@@ -9,7 +9,7 @@ function setup(overrides = {}) {
     onExportPng: vi.fn(),
     onExportPdf: vi.fn(),
     onClear: vi.fn(),
-    importError: null,
+    error: null,
     ...overrides,
   };
   render(<DashboardToolbar {...props} />);
@@ -31,8 +31,8 @@ describe('DashboardToolbar', () => {
     expect(props.onImportFile).toHaveBeenCalledWith(file);
   });
 
-  it('shows an import error when provided', () => {
-    setup({ importError: 'Not valid JSON.' });
+  it('shows an error when provided', () => {
+    setup({ error: 'Not valid JSON.' });
     expect(screen.getByText('Not valid JSON.')).toBeInTheDocument();
   });
 
