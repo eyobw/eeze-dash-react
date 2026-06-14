@@ -33,6 +33,7 @@ import HorizontalBarChart from '@/components/charts/HorizontalBarChart';
 import RadarChartWidget from '@/components/charts/RadarChartWidget';
 import StackedBarChart from '@/components/charts/StackedBarChart';
 import DonutChart from '@/components/charts/DonutChart';
+import TreemapChart from '@/components/charts/TreemapChart';
 
 export type Row = Record<string, unknown>;
 type ConfigOf<T extends ChartType> = Extract<WidgetConfig, { type: T }>;
@@ -238,6 +239,16 @@ export const chartRegistry: { [T in ChartType]: ChartDef<T> } = {
     defaults: (a) => ({ column: a.barPieColumns[0] ?? '' }),
     validate: (c) => c.column !== '',
     makeName: (c) => `Donut Chart for ${c.column}`,
+  },
+  treemap: {
+    type: 'treemap',
+    label: 'Treemap',
+    transform: (rows, c) => findRow(rows, c.column),
+    Component: ({ data }) => <TreemapChart data={data as FrequencyDatum[]} />,
+    fields: [{ key: 'column', label: 'Column', kind: 'single', source: 'barPieColumns' }],
+    defaults: (a) => ({ column: a.barPieColumns[0] ?? '' }),
+    validate: (c) => c.column !== '',
+    makeName: (c) => `Treemap of ${c.column}`,
   },
 };
 

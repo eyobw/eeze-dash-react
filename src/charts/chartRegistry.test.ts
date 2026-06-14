@@ -71,6 +71,14 @@ describe('deriveChartData (golden — matches old baked output)', () => {
     ]);
   });
 
+  it('treemap produces frequency data', () => {
+    const data = deriveChartData(sampleData, { type: 'treemap', column: 'gender' });
+    expect(data).toEqual([
+      { key: 'F', value: 2 },
+      { key: 'M', value: 2 },
+    ]);
+  });
+
   it('multi bar equals nestMultiBarGraphData output', () => {
     const data = deriveChartData(sampleData, {
       type: 'multiBarChart',
