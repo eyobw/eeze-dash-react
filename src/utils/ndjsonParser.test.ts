@@ -12,7 +12,7 @@ describe('parseNDJSON', () => {
 
   it('skips blank lines (including a trailing newline)', () => {
     const text = '{"a":1}\n\n{"a":2}\n';
-    expect(parseNDJSON(text)).toHaveLength(2);
+    expect(parseNDJSON(text)).toEqual([{ a: 1 }, { a: 2 }]);
   });
 
   it('handles CRLF line endings', () => {
