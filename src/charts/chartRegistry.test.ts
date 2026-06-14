@@ -202,6 +202,17 @@ describe('deriveChartData (golden — matches old baked output)', () => {
       ] },
     ]);
   });
+
+  it('line chart ignores a leftover bucket when X is not a date (categorical path)', () => {
+    const data = deriveChartData(
+      [{ city: 'Helsinki', v: 5 }, { city: 'Espoo', v: 6 }],
+      { type: 'lineChart', xColumn: 'city', yColumns: ['v'], filter: {}, maxRows: 10, bucket: 'month', measure: 'count' }
+    );
+    // Non-date X -> categorical path: stringified x, not bucketed, no throw.
+    expect(data).toEqual([
+      { key: 'v', values: [{ x: 'Helsinki', y: 5 }, { x: 'Espoo', y: 6 }] },
+    ]);
+  });
 });
 
 describe('isConfigValid — line chart bucketing', () => {

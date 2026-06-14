@@ -353,4 +353,22 @@ describe('bucketedDateSeries', () => {
       { x: Date.UTC(2026, 1, 1), y: 1 },
     ]);
   });
+
+  it('returns one aggregated series per y column for multiple y columns', () => {
+    const multi = [
+      { d: '2026-01-05', v: 10, w: 100 },
+      { d: '2026-01-20', v: 30, w: 300 },
+      { d: '2026-02-10', v: 20, w: 200 },
+    ];
+    const result = bucketedDateSeries(multi, 'd', ['v', 'w'], 'month', 'avg', 100);
+    expect(result.map((s) => s.key)).toEqual(['v', 'w']);
+    expect(result[0].values).toEqual([
+      { x: Date.UTC(2026, 0, 1), y: 20 }, // (10 + 30) / 2
+      { x: Date.UTC(2026, 1, 1), y: 20 },
+    ]);
+    expect(result[1].values).toEqual([
+      { x: Date.UTC(2026, 0, 1), y: 200 }, // (100 + 300) / 2
+      { x: Date.UTC(2026, 1, 1), y: 200 },
+    ]);
+  });
 });
