@@ -46,7 +46,7 @@ describe('Integration: Upload Flow', () => {
   it('shows upload prompt initially', () => {
     renderDashboard();
     expect(screen.getByText('Customizable-Dash')).toBeInTheDocument();
-    expect(screen.getByText(/Upload your data in JSON or CSV format/)).toBeInTheDocument();
+    expect(screen.getByText(/Upload your data in JSON, CSV, TSV, or NDJSON format/)).toBeInTheDocument();
   });
 
   it('shows sidebar and dashboard after file upload', async () => {
@@ -408,5 +408,31 @@ describe('Integration: Rename chart', () => {
       expect(screen.getByText('My Pie')).toBeInTheDocument();
       expect(screen.queryByText('Pie Chart for city')).not.toBeInTheDocument();
     });
+  });
+});
+
+describe('Integration: Input formats', () => {
+  it('loads a .tsv file into the dashboard', async () => {
+    const { container } = renderDashboard();
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement;
+    const tsv = 'name\tage\tcity\nAlice\t30\tHelsinki\nBob\t25\tEspoo';
+    const file = new File([tsv], 'data.tsv', { type: 'text/tab-separated-values' });
+    fireEvent.change(input, { target: { files: [file] } });
+
+    await waitFor(() => {
+      expect(screen.getByText('Clear Dashboard')).toBeInTheDocument();
+    });
+  });
+
+  it('shows an error and stays on the prompt for an unsupported file', async () => {
+    const { container } = renderDashboard();
+    const input = container.querySelector('input[type="file"]') as HTMLInputElement;
+    const file = new File(['hello'], 'notes.txt', { type: 'text/plain' });
+    fireEvent.change(input, { target: { files: [file] } });
+
+    await waitFor(() => {
+      expect(screen.getByText('Unsupported file type: .txt')).toBeInTheDocument();
+    });
+    expect(screen.getByText('Customizable-Dash')).toBeInTheDocument();
   });
 });
