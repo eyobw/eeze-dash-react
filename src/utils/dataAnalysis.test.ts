@@ -406,4 +406,8 @@ describe('applyDateRangeFilter', () => {
   it('returns empty when start is after end', () => {
     expect(applyDateRangeFilter(rows, { column: 'd', start: '2026-12-01', end: '2026-01-01' })).toEqual([]);
   });
+
+  it('is a no-op when the column is absent from the data (no empty-everything)', () => {
+    expect(applyDateRangeFilter(rows, { column: 'missing', start: '2026-01-01', end: '2026-12-31' })).toBe(rows);
+  });
 });

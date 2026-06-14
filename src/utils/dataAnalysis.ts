@@ -263,8 +263,13 @@ export function applyDateRangeFilter(
   data: Record<string, unknown>[],
   filter: DateFilter | null
 ): Record<string, unknown>[] {
-  if (!filter || filter.column === '' || (filter.start === '' && filter.end === '')) {
-    return data;
+  if (
+    !filter ||
+    filter.column === '' ||
+    (filter.start === '' && filter.end === '') ||
+    (data.length > 0 && !(filter.column in data[0]))
+  ) {
+    return data; // no filter, no bounds, or the column isn't in this dataset
   }
   const startTs = filter.start ? parseDateColumn([filter.start])[0] : null;
   const endTs = filter.end ? parseDateColumn([filter.end])[0] : null;

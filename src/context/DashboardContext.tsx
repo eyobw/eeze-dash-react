@@ -72,6 +72,10 @@ function reducer(state: DashboardState, action: DashboardAction): DashboardState
       return { ...state, description: action.payload };
     case 'RESTORE_DASHBOARD': {
       const analysis = analyzeColumns(action.payload.data);
+      const restored = action.payload.dateFilter ?? null;
+      // Drop a restored/imported filter whose column isn't a date column here.
+      const dateFilter =
+        restored && analysis.dateColumns.includes(restored.column) ? restored : null;
       return {
         data: action.payload.data,
         widgets: action.payload.widgets,
@@ -79,7 +83,7 @@ function reducer(state: DashboardState, action: DashboardAction): DashboardState
         analysis,
         title: action.payload.title,
         description: action.payload.description,
-        dateFilter: action.payload.dateFilter ?? null,
+        dateFilter,
       };
     }
     case 'SET_DATE_FILTER':
