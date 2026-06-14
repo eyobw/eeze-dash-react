@@ -256,3 +256,41 @@ export function boxPlotData(
     return getQuartiles(values, col);
   });
 }
+
+/**
+ * Bin a numeric column into `bins` equal-width buckets, returning the count per
+ * bucket (including empty buckets) as frequency data. The maximum value falls in
+ * the last bucket; all-equal values collapse to a single bucket.
+ */
+export function histogramData(
+  data: Record<string, unknown>[],
+  column: string,
+  bins: number
+): FrequencyDatum[] {
+  const values = data.map((row) => Number(row[column])).filter((v) => !isNaN(v));
+  if (values.length === 0) return [];
+
+  let min = values[0];
+  let max = values[0];
+  for (const v of values) {
+    if (v < min) min = v;
+    if (v > max) max = v;
+  }
+
+  const fmt = (n: number) => String(Number(n.toFixed(2)));
+  if (min === max) {
+    return [{ key: fmt(min), value: values.length }];
+  }
+
+  const width = (max - min) / bins;
+  const counts = new Array<number>(bins).fill(0);
+  for (const v of values) {
+    const idx = v === max ? bins - 1 : Math.floor((v - min) / width);
+    counts[idx] += 1;
+  }
+
+  return counts.map((count, i) => ({
+    key: `${fmt(min + i * width)} to ${fmt(min + (i + 1) * width)}`,
+    value: count,
+  }));
+}

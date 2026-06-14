@@ -79,6 +79,15 @@ describe('deriveChartData (golden — matches old baked output)', () => {
     ]);
   });
 
+  it('histogram bins a numeric column', () => {
+    const data = deriveChartData(sampleData, { type: 'histogram', column: 'age', bins: 2 });
+    // ages 30, 25, 35, 28 -> min 25, max 35, width 5: [25,30) and [30,35]
+    expect(data).toEqual([
+      { key: '25 to 30', value: 2 },
+      { key: '30 to 35', value: 2 },
+    ]);
+  });
+
   it('multi bar equals nestMultiBarGraphData output', () => {
     const data = deriveChartData(sampleData, {
       type: 'multiBarChart',

@@ -8,6 +8,7 @@ import {
   getQuartiles,
   applyFilter,
   boxPlotData,
+  histogramData,
 } from './dataAnalysis';
 
 const sampleData = [
@@ -172,5 +173,25 @@ describe('boxPlotData', () => {
     const result = boxPlotData(rows, ['x']);
     const expected = getQuartiles([1, 2, 3].sort((a, b) => a - b), 'x');
     expect(result[0]).toEqual(expected);
+  });
+});
+
+describe('histogramData', () => {
+  it('bins values into equal-width buckets, including empty ones', () => {
+    const rows = [0, 1, 2, 9, 10].map((v) => ({ x: v }));
+    const result = histogramData(rows, 'x', 5);
+    expect(result).toHaveLength(5);
+    expect(result.map((d) => d.value)).toEqual([2, 1, 0, 0, 2]);
+    expect(result[0].key).toBe('0 to 2');
+    expect(result[4].key).toBe('8 to 10');
+  });
+
+  it('returns a single bucket when all values are equal', () => {
+    const rows = [{ x: 5 }, { x: 5 }, { x: 5 }];
+    expect(histogramData(rows, 'x', 5)).toEqual([{ key: '5', value: 3 }]);
+  });
+
+  it('drops non-numeric values and returns [] when none remain', () => {
+    expect(histogramData([{ x: 'a' }, { x: 'b' }], 'x', 5)).toEqual([]);
   });
 });

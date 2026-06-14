@@ -11,6 +11,7 @@ export const CHART_TYPES = [
   'boxPlotChart',
   'donut',
   'treemap',
+  'histogram',
 ] as const;
 
 export type ChartType = (typeof CHART_TYPES)[number];
@@ -67,6 +68,7 @@ export type WidgetConfig =
   | { type: 'boxPlotChart'; numericColumns: string[] }
   | { type: 'donut'; column: string }
   | { type: 'treemap'; column: string }
+  | { type: 'histogram'; column: string; bins: number }
   | { type: 'note'; text: string };
 
 /** Chart configs only (every WidgetConfig except notes). */
