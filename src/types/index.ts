@@ -109,6 +109,14 @@ export interface DashboardState {
   description: string;
 }
 
+export interface DashboardRestorePayload {
+  data: Record<string, unknown>[];
+  widgets: Widget[];
+  layouts: LayoutItem[];
+  title: string;
+  description: string;
+}
+
 export type DashboardAction =
   | { type: 'LOAD_DATA'; payload: Record<string, unknown>[] }
   | { type: 'ADD_WIDGET'; payload: { id: string; config: WidgetConfig } }
@@ -118,5 +126,5 @@ export type DashboardAction =
   | { type: 'UPDATE_LAYOUTS'; payload: LayoutItem[] }
   | { type: 'SET_DASHBOARD_TITLE'; payload: string }
   | { type: 'SET_DASHBOARD_DESCRIPTION'; payload: string }
-  | { type: 'RESTORE_DASHBOARD'; payload: { data: Record<string, unknown>[]; widgets: Widget[]; layouts: LayoutItem[]; title: string; description: string } }
+  | { type: 'RESTORE_DASHBOARD'; payload: DashboardRestorePayload }
   | { type: 'CLEAR_ALL' };
