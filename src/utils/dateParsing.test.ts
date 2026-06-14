@@ -1,5 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
-import { parseDateColumn } from './dateParsing';
+import { parseDateColumn, isDateColumn } from './dateParsing';
 
 describe('parseDateColumn — ISO 8601', () => {
   it('parses ISO date, date-time (Z), and year-month', () => {
@@ -84,6 +84,25 @@ describe('parseDateColumn — rejects and ignores', () => {
   it('returns ascending timestamps for chronological strings', () => {
     const [a, b, c] = parseDateColumn(['2026-01-01', '2026-06-14', '2026-12-31']);
     expect(a! < b! && b! < c!).toBe(true);
+  });
+});
+
+describe('isDateColumn', () => {
+  it('is true for a clean date column', () => {
+    expect(isDateColumn(['2026-01-01', '2026-02-01', '2026-03-01'])).toBe(true);
+  });
+
+  it('is false for numeric, text, and all-empty columns', () => {
+    expect(isDateColumn([1, 2, 3])).toBe(false);
+    expect(isDateColumn(['a', 'b', 'c'])).toBe(false);
+    expect(isDateColumn(['', '   ', null])).toBe(false);
+  });
+
+  it('respects the 90% threshold', () => {
+    const mostly = Array.from({ length: 10 }, (_, i) => (i === 0 ? 'nope' : '2026-01-01'));
+    expect(isDateColumn(mostly)).toBe(true);
+    const few = Array.from({ length: 10 }, (_, i) => (i < 9 ? 'nope' : '2026-01-01'));
+    expect(isDateColumn(few)).toBe(false);
   });
 });
 

@@ -1,5 +1,5 @@
 import type { DatasetAnalysis, FrequencyDatum, MultiBarSeries, LineSeries, BoxPlotQuartiles, BoxPlotDatum, ScatterDatum, BubbleDatum, RadarDatum } from '@/types';
-import { parseDateColumn } from '@/utils/dateParsing';
+import { isDateColumn } from '@/utils/dateParsing';
 
 /**
  * Analyze columns of a dataset to determine which columns are suitable
@@ -55,21 +55,7 @@ export function analyzeColumns(data: Record<string, unknown>[]): DatasetAnalysis
     }
   }
 
-  const dateColumns = columns.filter((col) => {
-    const values = data.map((row) => row[col]);
-    const parsed = parseDateColumn(values);
-    let nonEmpty = 0;
-    let ok = 0;
-    for (let i = 0; i < values.length; i++) {
-      const v = values[i];
-      if (v === null || v === undefined || (typeof v === 'string' && v.trim() === '')) {
-        continue;
-      }
-      nonEmpty += 1;
-      if (parsed[i] !== null) ok += 1;
-    }
-    return nonEmpty > 0 && ok / nonEmpty >= 0.9;
-  });
+  const dateColumns = columns.filter((col) => isDateColumn(data.map((row) => row[col])));
 
   return {
     columns,
