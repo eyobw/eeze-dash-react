@@ -7,7 +7,7 @@ export function defaultName(config: WidgetConfig): string {
   return makeWidgetName(config);
 }
 
-/** The title shown for a widget: the user override if set, else the auto name. */
+/** The title shown for a widget: the user override if set (non-empty), else the auto name. */
 export function widgetTitle(widget: Widget): string {
-  return widget.name ?? defaultName(widget.config);
+  return widget.name || defaultName(widget.config);
 }

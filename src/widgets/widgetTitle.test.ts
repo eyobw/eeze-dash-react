@@ -12,6 +12,11 @@ describe('widgetTitle', () => {
     const widget: Widget = { id: '1', name: 'My Pie', config: { type: 'pieChart', column: 'gender' } };
     expect(widgetTitle(widget)).toBe('My Pie');
   });
+
+  it('falls back to the auto name when the override is empty', () => {
+    const widget: Widget = { id: '1', name: '', config: { type: 'pieChart', column: 'gender' } };
+    expect(widgetTitle(widget)).toBe('Pie Chart for gender');
+  });
 });
 
 describe('defaultName', () => {

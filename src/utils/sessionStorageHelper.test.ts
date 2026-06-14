@@ -49,6 +49,19 @@ describe('sessionStorageHelper', () => {
     expect(loaded?.widgets[0].id).toBe('2');
   });
 
+  it('coerces a note widget with missing text to an empty string on load', () => {
+    const stored = {
+      title: '',
+      description: '',
+      widgets: [{ id: 'n1', config: { type: 'note' } }],
+      layouts: [],
+    };
+    sessionStorage.setItem('eeze_dashboard', JSON.stringify(stored));
+    const loaded = loadDashboard();
+    expect(loaded?.widgets).toHaveLength(1);
+    expect(loaded?.widgets[0].config).toEqual({ type: 'note', text: '' });
+  });
+
   it('clears all storage', () => {
     saveData([{ a: 1 }]);
     saveDashboard('', '', [], []);
