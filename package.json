@@ -1,8 +1,11 @@
 {
-  "name": "eeze-dash-react",
+  "name": "eeze-dash",
   "private": true,
   "version": "0.0.0",
   "type": "module",
+  "description": "A browser-only dashboard builder — turn a spreadsheet into interactive charts without uploading your data anywhere.",
+  "license": "MIT",
+  "author": "Eyob Woldegiorgis",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",

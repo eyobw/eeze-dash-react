@@ -1,68 +1,80 @@
-# Customizable-Dash (React)
+# eeze-Dash
 
-A browser-based, client-side dashboard framework rebuilt with React, TypeScript, and Recharts.
+**Build dashboards from your spreadsheet — entirely in your browser. Nothing is uploaded.**
 
-Upload your data as **JSON** or **CSV** and create interactive, customizable dashboards with drag-and-drop widgets.
+eeze-Dash is a client-side dashboard builder. Drop in a JSON, CSV, TSV, or NDJSON file, pick chart types from the sidebar, arrange them on a drag-and-resize grid, and export the result. Your data is parsed and rendered locally in your browser tab — there is no server and no account.
+
+> Status: open-source (MIT). Single-user, local-first. See [Roadmap](#roadmap) for what's intentionally not here yet.
+
+## Why eeze-Dash
+
+- **Private by default** — the file you open never leaves your browser. No upload, no signup, no tracking of your data.
+- **Zero install** — it's a static web app. Open the page and start; deploy your own copy for free.
+- **Dashboards, not just charts** — compose many widgets on one resizable grid, not a single chart at a time.
 
 ## Features
 
-### Data Upload
-- JSON and CSV file support
-- Zero-dependency CSV parser with quoted fields, escaped quotes, numeric auto-detection, and BOM stripping
+**Input formats** — JSON (array of rows), CSV, TSV, NDJSON/JSONL. Parse errors are surfaced inline.
 
-### 10 Chart Types
-- **Line Chart** — multi-series line chart with filters and range control
-- **Area Chart** — stacked area chart (same configuration as line)
-- **Pie Chart** — auto-created for columns with 4 or fewer unique values
-- **Bar Chart** — vertical bar chart for frequency data
-- **Horizontal Bar Chart** — horizontal layout bar chart
-- **Multi Bar Chart** — grouped bars comparing two dimensions
-- **Stacked Bar Chart** — stacked bars comparing two dimensions
-- **Scatter Plot** — X/Y scatter for two numeric columns
-- **Radar Chart** — compare 3+ numeric columns with optional grouping
-- **Box Plot** — quartile visualization with outlier detection
+**14 chart types** — line, area, pie, donut, bar, horizontal bar, grouped (multi) bar, stacked bar, histogram, scatter, bubble, radar, box plot, treemap.
 
-### Data Table
-- Full dataset view with column search/filter
-- Click-to-sort column headers (ascending, descending, none)
-- Numeric-aware and string-aware sorting
-- Pagination with configurable page size (10, 25, 50, 100)
+**Date & time-series** — date columns are detected automatically (ISO 8601, slash dates with day/month inference, and named months like `June 14, 2026`). With a date axis you get:
+- chronological line/area charts on a real time-scaled axis,
+- bucketing by **day / month / year** with a **count / sum / average** measure,
+- a **global date-range filter** that narrows every chart and the table at once.
 
-### Dashboard
-- Drag-and-drop widget grid (react-grid-layout)
-- Resizable chart widgets
-- Session persistence via sessionStorage
-- Responsive layout
+**Dashboard** — drag-and-resize widget grid, free-text note widgets, an editable dashboard title and description, and a sortable/searchable/paginated data table.
 
-## Tech Stack
+**Export & import** — export the dashboard as **JSON**, **PNG**, or **PDF**; re-import a saved JSON layout, or load a different dataset at any time. Your work is kept in the browser session across reloads.
 
-- **React 19** + **TypeScript**
-- **Vite** — dev server and build
-- **Recharts** — charting library
-- **Tailwind CSS 4** — styling
-- **react-grid-layout** — drag/resize grid
-- **Vitest** + **Testing Library** — tests
-
-## Getting Started
+## Quick start
 
 ```bash
-cd eeze-dash-react
 npm install
 npm run dev
 ```
 
-Open [http://localhost:5173](http://localhost:5173) in your browser.
+Open [http://localhost:5173](http://localhost:5173). A sample dataset (`test-data-all-features.json`) is included to try every feature.
+
+### Build & self-host
+
+```bash
+npm run build      # type-check + production build into dist/
+npm run preview    # serve the production build locally
+```
+
+`dist/` is fully static — host it on any static host (GitHub Pages, Netlify, Vercel, S3, …) at no runtime cost.
+
+## Tech stack
+
+React 19 · TypeScript (strict) · Vite · Recharts 3 · Tailwind CSS 4 · react-grid-layout · lucide-react · Vitest + Testing Library.
 
 ## Scripts
 
 | Command | Description |
 |---|---|
-| `npm run dev` | Start dev server |
-| `npm run build` | TypeScript check + production build |
-| `npm run test` | Run tests with Vitest |
+| `npm run dev` | Start the dev server |
+| `npm run build` | Type-check (`tsc -b`) + production build |
+| `npm run preview` | Preview the production build |
+| `npm run test` | Run the test suite (Vitest) |
 | `npm run lint` | Run ESLint |
-| `npm run preview` | Preview production build |
+
+## How it's organized
+
+Charts are driven by a single registry (`src/charts/chartRegistry.tsx`): each chart type declares its transform, component, config fields, defaults, and validation. Adding a chart is one registry entry plus a transform and a component — the sidebar, config modal, and persistence pick it up automatically. Data analysis and transforms live in `src/utils/`, the dashboard state in `src/context/DashboardContext.tsx`.
+
+## Roadmap
+
+Intentionally out of scope today (contributions welcome):
+
+- Shareable links / embedding (a privacy-preserving, in-URL approach is scoped in `docs/shareable-link-mvp.md`).
+- Saving multiple named dashboards.
+- Live data connectors and Excel (`.xlsx`) input.
+
+## Contributing
+
+Issues and pull requests are welcome. Before opening a PR, please run `npm run lint`, `npx tsc -b --noEmit`, and `npm run test -- --run` — all should pass. Tests live next to the code they cover (`*.test.ts[x]`).
 
 ## License
 
-MIT License - Copyright (c) 2017 Eyob Woldegiorgis
+[MIT](LICENSE) © 2026 Eyob Woldegiorgis
