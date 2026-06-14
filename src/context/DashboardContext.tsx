@@ -17,6 +17,7 @@ import type {
 import { analyzeColumns } from '@/utils/dataAnalysis';
 import { useDashboardPersistence, useAutoSave } from '@/hooks/useDashboardPersistence';
 import { useGridLayout } from '@/hooks/useGridLayout';
+import { decodeDashboard } from '@/utils/shareLink';
 
 const initialState: DashboardState = {
   data: null,
@@ -118,17 +119,6 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
   const { restoreSession, persistData, clearSession } = useDashboardPersistence();
   const { createLayoutItem } = useGridLayout();
 
-  // Restore session on mount
-  useEffect(() => {
-    const { data, widgets, layouts, title, description, dateFilter } = restoreSession();
-    if (data && data.length > 0) {
-      dispatch({
-        type: 'RESTORE_DASHBOARD',
-        payload: { data, widgets, layouts, title, description, dateFilter },
-      });
-    }
-  }, [restoreSession]);
-
   // Auto-save widgets/layouts on change
   useAutoSave(
     state.title,
@@ -198,6 +188,38 @@ export function DashboardProvider({ children }: { children: ReactNode }) {
     },
     [persistData]
   );
+
+  // Restore from a shared link (#d=), falling back to the saved session
+  useEffect(() => {
+    let cancelled = false;
+    const restoreFromSession = () => {
+      const { data, widgets, layouts, title, description, dateFilter } = restoreSession();
+      if (data && data.length > 0) {
+        dispatch({
+          type: 'RESTORE_DASHBOARD',
+          payload: { data, widgets, layouts, title, description, dateFilter },
+        });
+      }
+    };
+    const hash = window.location.hash;
+    if (hash.startsWith('#d=')) {
+      void decodeDashboard(hash.slice(3)).then((payload) => {
+        if (cancelled) return;
+        if (payload) {
+          importDashboard(payload);
+        } else {
+          restoreFromSession();
+        }
+        // Clear the (good or bad) #d= link so a reload doesn't re-apply it.
+        history.replaceState(null, '', window.location.pathname + window.location.search);
+      });
+    } else {
+      restoreFromSession();
+    }
+    return () => {
+      cancelled = true;
+    };
+  }, [restoreSession, importDashboard]);
 
   return (
     <DashboardContext.Provider

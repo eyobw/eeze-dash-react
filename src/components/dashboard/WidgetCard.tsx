@@ -1,5 +1,6 @@
 import type { Widget } from '@/types';
 import ChartRenderer from '@/components/charts/ChartRenderer';
+import ChartErrorBoundary from '@/components/common/ChartErrorBoundary';
 import NoteWidget from './NoteWidget';
 import InlineEdit from '@/components/common/InlineEdit';
 import { widgetTitle } from '@/widgets/widgetTitle';
@@ -55,7 +56,9 @@ export default function WidgetCard({ widget, onRemove, onEdit, onRename, onUpdat
             onChange={(text) => onUpdateNote(widget.id, text)}
           />
         ) : (
-          <ChartRenderer config={widget.config} />
+          <ChartErrorBoundary>
+            <ChartRenderer config={widget.config} />
+          </ChartErrorBoundary>
         )}
       </div>
     </div>
