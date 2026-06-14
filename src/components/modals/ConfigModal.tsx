@@ -23,9 +23,9 @@ function buildConfig(
   analysis: DatasetAnalysis,
   rowCount: number
 ): ChartConfig {
-  if (initialConfig) return initialConfig;
   const def = chartRegistry[type];
-  return { type, ...def.defaults(analysis, rowCount) } as ChartConfig;
+  const base = { type, ...def.defaults(analysis, rowCount) } as ChartConfig;
+  return initialConfig ? ({ ...base, ...initialConfig } as ChartConfig) : base;
 }
 
 export default function ConfigModal({ open, type, initialConfig, onClose, onSubmit }: Props) {
@@ -81,16 +81,18 @@ export default function ConfigModal({ open, type, initialConfig, onClose, onSubm
         </>
       }
     >
-      {def.fields.map((field) => (
-        <ConfigField
-          key={field.key}
-          field={field}
-          analysis={analysis}
-          rowCount={rowCount}
-          config={config}
-          setField={setField}
-        />
-      ))}
+      {def.fields.map((field) =>
+        field.visibleWhen && !field.visibleWhen(config as Record<string, unknown>, analysis) ? null : (
+          <ConfigField
+            key={field.key}
+            field={field}
+            analysis={analysis}
+            rowCount={rowCount}
+            config={config}
+            setField={setField}
+          />
+        )
+      )}
     </Modal>
   );
 }
@@ -140,6 +142,25 @@ function ConfigField({ field, analysis, rowCount, config, setField }: FieldProps
           className="w-full"
         />
         <span className="text-sm text-gray-600">{Number(c[field.key] ?? 0)}</span>
+      </div>
+    );
+  }
+
+  if (field.kind === 'select') {
+    return (
+      <div className="mb-2">
+        <p className="font-medium mb-1">{field.label}</p>
+        {(field.options ?? []).map((opt) => (
+          <label key={opt.value} className="flex items-center gap-2 py-1">
+            <input
+              type="radio"
+              name={field.key}
+              checked={c[field.key] === opt.value}
+              onChange={() => setField(field.key, opt.value)}
+            />
+            {opt.label}
+          </label>
+        ))}
       </div>
     );
   }

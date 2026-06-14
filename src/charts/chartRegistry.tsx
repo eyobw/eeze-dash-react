@@ -12,6 +12,8 @@ import type {
   BubbleDatum,
   RadarDatum,
   BoxPlotDatum,
+  BucketUnit,
+  Measure,
 } from '@/types';
 import {
   findRow,
@@ -19,6 +21,7 @@ import {
   nestMultiBarGraphData,
   lineChartDataGenerator,
   lineSeriesByDate,
+  bucketedDateSeries,
   radarChartDataGenerator,
   scatterPlotDataGenerator,
   applyFilter,
@@ -45,7 +48,7 @@ import BubbleChart from '@/components/charts/BubbleChart';
 export type Row = Record<string, unknown>;
 type ConfigOf<T extends ChartType> = Extract<WidgetConfig, { type: T }>;
 
-export type FieldKind = 'single' | 'multi' | 'optional-single' | 'filter' | 'range';
+export type FieldKind = 'single' | 'multi' | 'optional-single' | 'filter' | 'range' | 'select';
 export type AnalysisListKey =
   | 'numericColumns'
   | 'barPieColumns'
@@ -58,6 +61,8 @@ export interface FieldDescriptor {
   kind: FieldKind;
   source?: AnalysisListKey;
   excludes?: string;
+  options?: { value: string; label: string }[];
+  visibleWhen?: (config: Record<string, unknown>, analysis: DatasetAnalysis) => boolean;
 }
 
 export interface ChartDef<T extends ChartType> {
@@ -71,20 +76,51 @@ export interface ChartDef<T extends ChartType> {
   makeName: (config: ConfigOf<T>) => string;
 }
 
+const BUCKET_OPTIONS = [
+  { value: 'none', label: 'None' },
+  { value: 'day', label: 'Day' },
+  { value: 'month', label: 'Month' },
+  { value: 'year', label: 'Year' },
+];
+const MEASURE_OPTIONS = [
+  { value: 'count', label: 'Count' },
+  { value: 'sum', label: 'Sum' },
+  { value: 'avg', label: 'Average' },
+];
+const isDateX = (c: Record<string, unknown>, a: DatasetAnalysis) =>
+  a.dateColumns.includes(String(c.xColumn));
+
 const lineLikeFields: FieldDescriptor[] = [
   { key: 'filter', label: 'Filters', kind: 'filter', source: 'lineFilterColumns' },
   { key: 'xColumn', label: 'X-Axis', kind: 'single', source: 'lineChartXColumns' },
-  { key: 'yColumns', label: 'Y-Axis', kind: 'multi', source: 'numericColumns' },
+  { key: 'bucket', label: 'Bucket by', kind: 'select', options: BUCKET_OPTIONS, visibleWhen: isDateX },
+  {
+    key: 'measure', label: 'Measure', kind: 'select', options: MEASURE_OPTIONS,
+    visibleWhen: (c, a) => isDateX(c, a) && c.bucket !== 'none',
+  },
+  {
+    key: 'yColumns', label: 'Y-Axis', kind: 'multi', source: 'numericColumns',
+    visibleWhen: (c, a) => !(isDateX(c, a) && c.bucket !== 'none' && c.measure === 'count'),
+  },
   { key: 'maxRows', label: 'Rows', kind: 'range' },
 ];
 
 function lineLikeTransform(
   rows: Row[],
-  config: { xColumn: string; yColumns: string[]; filter: Record<string, unknown>; maxRows: number }
+  config: {
+    xColumn: string; yColumns: string[]; filter: Record<string, unknown>; maxRows: number;
+    bucket?: BucketUnit; measure?: Measure;
+  }
 ): LineSeries[] {
   const filtered = applyFilter(rows, config.filter);
+  const bucket = config.bucket ?? 'none';
   if (isDateColumn(filtered.map((r) => r[config.xColumn]))) {
-    return lineSeriesByDate(filtered, config.xColumn, config.yColumns, config.maxRows);
+    if (bucket === 'none') {
+      return lineSeriesByDate(filtered, config.xColumn, config.yColumns, config.maxRows);
+    }
+    return bucketedDateSeries(
+      filtered, config.xColumn, config.yColumns, bucket, config.measure ?? 'count', config.maxRows
+    );
   }
   const sliced =
     filtered.length > config.maxRows ? filtered.slice(0, config.maxRows) : filtered;
@@ -130,8 +166,12 @@ export const chartRegistry: { [T in ChartType]: ChartDef<T> } = {
       yColumns: [],
       filter: {},
       maxRows: Math.floor(rowCount / 2),
+      bucket: 'none',
+      measure: 'count',
     }),
-    validate: (c) => c.xColumn !== '' && c.yColumns.length >= 1,
+    validate: (c) =>
+      c.xColumn !== '' &&
+      (c.yColumns.length >= 1 || (c.bucket !== 'none' && c.measure === 'count')),
     makeName: () => 'Line Chart',
   },
   areaChart: {
@@ -145,8 +185,12 @@ export const chartRegistry: { [T in ChartType]: ChartDef<T> } = {
       yColumns: [],
       filter: {},
       maxRows: Math.floor(rowCount / 2),
+      bucket: 'none',
+      measure: 'count',
     }),
-    validate: (c) => c.xColumn !== '' && c.yColumns.length >= 1,
+    validate: (c) =>
+      c.xColumn !== '' &&
+      (c.yColumns.length >= 1 || (c.bucket !== 'none' && c.measure === 'count')),
     makeName: () => 'Area Chart',
   },
   pieChart: {

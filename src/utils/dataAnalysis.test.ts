@@ -11,6 +11,7 @@ import {
   boxPlotData,
   histogramData,
   bubbleData,
+  bucketedDateSeries,
 } from './dataAnalysis';
 
 const sampleData = [
@@ -287,6 +288,87 @@ describe('bubbleData', () => {
     expect(bubbleData(rows, 'a', 'b', 'c')).toEqual([
       { x: 1, y: 2, z: 3 },
       { x: 6, y: 7, z: 8 },
+    ]);
+  });
+});
+
+describe('bucketedDateSeries', () => {
+  const rows = [
+    { d: '2026-01-05', v: 10 },
+    { d: '2026-01-20', v: 30 },
+    { d: '2026-02-10', v: 20 },
+    { d: 'nope', v: 999 },
+    { d: '2027-03-01', v: 5 },
+  ];
+
+  it('counts rows per month bucket, sorted, with first-of-month UTC x', () => {
+    expect(bucketedDateSeries(rows, 'd', [], 'month', 'count', 100)).toEqual([
+      {
+        key: 'count',
+        values: [
+          { x: Date.UTC(2026, 0, 1), y: 2 },
+          { x: Date.UTC(2026, 1, 1), y: 1 },
+          { x: Date.UTC(2027, 2, 1), y: 1 },
+        ],
+      },
+    ]);
+  });
+
+  it('sums a y column per month bucket', () => {
+    expect(bucketedDateSeries(rows, 'd', ['v'], 'month', 'sum', 100)[0]).toEqual({
+      key: 'v',
+      values: [
+        { x: Date.UTC(2026, 0, 1), y: 40 },
+        { x: Date.UTC(2026, 1, 1), y: 20 },
+        { x: Date.UTC(2027, 2, 1), y: 5 },
+      ],
+    });
+  });
+
+  it('averages a y column per month bucket', () => {
+    expect(bucketedDateSeries(rows, 'd', ['v'], 'month', 'avg', 100)[0].values[0]).toEqual({
+      x: Date.UTC(2026, 0, 1),
+      y: 20, // (10 + 30) / 2
+    });
+  });
+
+  it('buckets by year and by day', () => {
+    expect(bucketedDateSeries(rows, 'd', [], 'year', 'count', 100)[0].values).toEqual([
+      { x: Date.UTC(2026, 0, 1), y: 3 },
+      { x: Date.UTC(2027, 0, 1), y: 1 },
+    ]);
+    const byDay = bucketedDateSeries(
+      [{ d: '2026-01-05' }, { d: '2026-01-05' }, { d: '2026-01-06' }],
+      'd', [], 'day', 'count', 100
+    );
+    expect(byDay[0].values).toEqual([
+      { x: Date.UTC(2026, 0, 5), y: 2 },
+      { x: Date.UTC(2026, 0, 6), y: 1 },
+    ]);
+  });
+
+  it('slices to the earliest maxRows buckets', () => {
+    expect(bucketedDateSeries(rows, 'd', [], 'month', 'count', 2)[0].values).toEqual([
+      { x: Date.UTC(2026, 0, 1), y: 2 },
+      { x: Date.UTC(2026, 1, 1), y: 1 },
+    ]);
+  });
+
+  it('returns one aggregated series per y column for multiple y columns', () => {
+    const multi = [
+      { d: '2026-01-05', v: 10, w: 100 },
+      { d: '2026-01-20', v: 30, w: 300 },
+      { d: '2026-02-10', v: 20, w: 200 },
+    ];
+    const result = bucketedDateSeries(multi, 'd', ['v', 'w'], 'month', 'avg', 100);
+    expect(result.map((s) => s.key)).toEqual(['v', 'w']);
+    expect(result[0].values).toEqual([
+      { x: Date.UTC(2026, 0, 1), y: 20 }, // (10 + 30) / 2
+      { x: Date.UTC(2026, 1, 1), y: 20 },
+    ]);
+    expect(result[1].values).toEqual([
+      { x: Date.UTC(2026, 0, 1), y: 200 }, // (100 + 300) / 2
+      { x: Date.UTC(2026, 1, 1), y: 200 },
     ]);
   });
 });

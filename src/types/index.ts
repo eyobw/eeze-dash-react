@@ -1,3 +1,6 @@
+export type BucketUnit = 'none' | 'day' | 'month' | 'year';
+export type Measure = 'count' | 'sum' | 'avg';
+
 export const CHART_TYPES = [
   'lineChart',
   'areaChart',
@@ -63,8 +66,8 @@ export interface RadarDatum {
 }
 
 export type WidgetConfig =
-  | { type: 'lineChart'; xColumn: string; yColumns: string[]; filter: Record<string, unknown>; maxRows: number }
-  | { type: 'areaChart'; xColumn: string; yColumns: string[]; filter: Record<string, unknown>; maxRows: number }
+  | { type: 'lineChart'; xColumn: string; yColumns: string[]; filter: Record<string, unknown>; maxRows: number; bucket?: BucketUnit; measure?: Measure }
+  | { type: 'areaChart'; xColumn: string; yColumns: string[]; filter: Record<string, unknown>; maxRows: number; bucket?: BucketUnit; measure?: Measure }
   | { type: 'pieChart'; column: string }
   | { type: 'discreteBarChart'; column: string }
   | { type: 'horizontalBarChart'; column: string }

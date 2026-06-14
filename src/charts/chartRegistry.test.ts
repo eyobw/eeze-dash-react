@@ -166,6 +166,66 @@ describe('deriveChartData (golden — matches old baked output)', () => {
       { key: 'Espoo', values: [{ x: 'F', y: 1 }, { x: 'M', y: 1 }] },
     ]);
   });
+
+  it('line chart buckets a date X by month and counts', () => {
+    const dated = [
+      { when: '2026-01-05', v: 10 },
+      { when: '2026-01-20', v: 30 },
+      { when: '2026-02-10', v: 20 },
+    ];
+    const data = deriveChartData(dated, {
+      type: 'lineChart', xColumn: 'when', yColumns: [], filter: {}, maxRows: 100,
+      bucket: 'month', measure: 'count',
+    });
+    expect(data).toEqual([
+      { key: 'count', values: [
+        { x: Date.UTC(2026, 0, 1), y: 2 },
+        { x: Date.UTC(2026, 1, 1), y: 1 },
+      ] },
+    ]);
+  });
+
+  it('line chart buckets a date X by month and sums a y column', () => {
+    const dated = [
+      { when: '2026-01-05', v: 10 },
+      { when: '2026-01-20', v: 30 },
+      { when: '2026-02-10', v: 20 },
+    ];
+    const data = deriveChartData(dated, {
+      type: 'lineChart', xColumn: 'when', yColumns: ['v'], filter: {}, maxRows: 100,
+      bucket: 'month', measure: 'sum',
+    });
+    expect(data).toEqual([
+      { key: 'v', values: [
+        { x: Date.UTC(2026, 0, 1), y: 40 },
+        { x: Date.UTC(2026, 1, 1), y: 20 },
+      ] },
+    ]);
+  });
+
+  it('line chart ignores a leftover bucket when X is not a date (categorical path)', () => {
+    const data = deriveChartData(
+      [{ city: 'Helsinki', v: 5 }, { city: 'Espoo', v: 6 }],
+      { type: 'lineChart', xColumn: 'city', yColumns: ['v'], filter: {}, maxRows: 10, bucket: 'month', measure: 'count' }
+    );
+    // Non-date X -> categorical path: stringified x, not bucketed, no throw.
+    expect(data).toEqual([
+      { key: 'v', values: [{ x: 'Helsinki', y: 5 }, { x: 'Espoo', y: 6 }] },
+    ]);
+  });
+});
+
+describe('isConfigValid — line chart bucketing', () => {
+  const base = { type: 'lineChart' as const, xColumn: 'd', yColumns: [] as string[], filter: {}, maxRows: 10 };
+  it('allows count while bucketing without a y column', () => {
+    expect(isConfigValid({ ...base, bucket: 'month', measure: 'count' })).toBe(true);
+  });
+  it('requires a y column for sum while bucketing', () => {
+    expect(isConfigValid({ ...base, bucket: 'month', measure: 'sum' })).toBe(false);
+  });
+  it('requires a y column when not bucketing', () => {
+    expect(isConfigValid({ ...base, bucket: 'none', measure: 'count' })).toBe(false);
+  });
 });
 
 describe('makeWidgetName', () => {
