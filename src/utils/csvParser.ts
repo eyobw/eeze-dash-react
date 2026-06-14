@@ -1,6 +1,6 @@
 /**
- * Zero-dependency CSV parser.
- * Supports: header row, comma delimiter, quoted fields, escaped quotes,
+ * Zero-dependency delimited-text parser for CSV and TSV.
+ * Supports: header row, configurable delimiter, quoted fields, escaped quotes,
  * numeric auto-detection, BOM stripping.
  */
 export function parseCSV(text: string): Record<string, unknown>[] {
